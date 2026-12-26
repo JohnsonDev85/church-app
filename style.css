@@ -17,10 +17,12 @@ input, select { width: 100%; padding: 12px; margin-bottom: 14px; border: 1px sol
 .submenu { padding-left: 18px; }
 .content { padding: 16px; }
 .panel { background: #fff; padding: 20px; border-radius: 14px; }
+.panel > h1 { margin-bottom: 8px; }
 h2 { font-size: 1.15rem; margin: 22px 0 12px; }
 .sidebar h2 { margin-top: 0; }
 ul { list-style: none; }
 li { padding: 12px; margin-bottom: 8px; background: #f2f1f8; border-radius: 8px; }
+#songSearch { margin-top: 12px; }
 #choirMsg, #songMsg, #userMsg { margin: 10px 0; }
 @media (min-width: 800px) {
   .topbar, .content { margin-left: 240px; }
