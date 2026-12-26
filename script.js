@@ -22,9 +22,14 @@ const supabase = createClient("https://palijbpajunqctnbzxkr.supabase.co",
 
 const $ = (id) => document.getElementById(id);
 const say = (id, text) => $(id).textContent = text;
-const toEmail = (name) => name + "@church.app";
 const col = (name) => collection(db, "churches", churchId, name);
+// Username yoyote inageuzwa kuwa email ya ndani
+const userKey = (name) => name.toLowerCase().replace(/[^a-z0-9._-]/g, "")
+  .replace(/\.+/g, ".").replace(/^\.|\.$/g, "");
+const toEmail = (name) => userKey(name) + "@church.app";
+
 let churchId = null, stops = [], stopChurch = null, registering = false, registerMode = false;
+let choirs = [], songs = [], openId = null;
 
 function show(id) {
   ["loginBox", "lockBox", "appBox"].forEach((x) => $(x).classList.toggle("hidden", x !== id));
@@ -32,6 +37,9 @@ function show(id) {
 function stopData() {
   stops.forEach((stop) => stop());
   stops = [];
+  choirs = [];
+  songs = [];
+  openId = null;
   ["choirList", "songList", "songChoir", "userList"].forEach((id) => $(id).innerHTML = "");
   $("audio").pause();
   $("player").classList.add("hidden");
@@ -44,6 +52,60 @@ function addItem(listId, text) {
 }
 const listen = (name, draw) => stops.push(onSnapshot(col(name), draw, (e) => console.error(e)));
 
+// KURASA
+function openPage(page) {
+  const admin = page === "Sifa na Muziki";
+  const sections = {
+    choirSection: page === "Choirs" || admin,
+    playlistSection: false,
+    registerSection: page === "Sajili Kwaya",
+    uploadSection: page === "Upload",
+    userSection: page === "Users"
+  };
+  Object.entries(sections).forEach(([id, on]) => $(id).classList.toggle("hidden", !on));
+  document.querySelectorAll(".nav").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
+  say("pageTitle", page);
+  say("heading", page);
+  $("sidebar").classList.remove("open");
+}
+
+function openChoir(id) {
+  openId = id;
+  $("songSearch").value = "";
+  $("choirSection").classList.add("hidden");
+  $("playlistSection").classList.remove("hidden");
+  drawSongs();
+}
+
+function drawChoirs() {
+  const selected = $("songChoir").value;
+  $("choirList").innerHTML = "";
+  $("songChoir").innerHTML = "";
+  $("songChoir").add(new Option("Chagua kwaya", ""));
+  choirs.forEach((c) => {
+    const count = songs.filter((s) => s.choirId === c.id).length;
+    const li = addItem("choirList", c.name + " (" + count + ")");
+    li.onclick = () => openChoir(c.id);
+    $("songChoir").add(new Option(c.name, c.id));
+  });
+  if (!choirs.length) addItem("choirList", "Bado hakuna kwaya.");
+  $("songChoir").value = selected;
+}
+
+function drawSongs() {
+  const choir = choirs.find((c) => c.id === openId);
+  if (!choir) return;
+  say("playlistName", choir.name);
+  $("songList").innerHTML = "";
+  songs.filter((s) => s.choirId === openId).forEach((song) => {
+    const li = addItem("songList", song.title);
+    li.dataset.url = song.url;
+    li.classList.toggle("playing", song.url === $("audio").dataset.url);
+    li.onclick = () => play(li);
+  });
+  filterSongs();
+}
+
 // LOGIN NA KUSAJILI KANISA
 $("switchBtn").addEventListener("click", () => {
   registerMode = !registerMode;
@@ -55,12 +117,10 @@ $("switchBtn").addEventListener("click", () => {
 });
 
 $("loginBtn").addEventListener("click", async () => {
-  const username = $("email").value.trim().toLowerCase();
+  const username = $("email").value.trim();
   const password = $("password").value;
   const name = $("churchName").value.trim();
-  if (!/^[a-z0-9._-]+$/.test(username) || password.length < 6 || (registerMode && !name)) {
-    return say("message", "Jaza sehemu zote. Username bila nafasi, password herufi 6+.");
-  }
+  if (!userKey(username) || !password || (registerMode && !name)) return say("message", "Jaza sehemu zote.");
   $("loginBtn").disabled = true;
   say("message", "");
   try {
@@ -69,6 +129,7 @@ $("loginBtn").addEventListener("click", async () => {
   } catch (error) {
     say("message", error.code === "auth/invalid-credential" ? "Username au password si sahihi."
       : error.code === "auth/email-already-in-use" ? "Username imeshatumika, chagua nyingine."
+      : error.code === "auth/weak-password" ? "Password iwe na herufi 6 au zaidi."
       : "Imeshindikana: " + error.code);
   }
   $("loginBtn").disabled = false;
@@ -97,7 +158,6 @@ onAuthStateChanged(auth, (user) => {
   if (stopChurch) stopChurch();
   stopChurch = null;
   stopData();
-  document.querySelector('[data-page="Dashboard"]').click();
   if (!user) return show("loginBox");
   if (!registering) enter(user);
 });
@@ -118,7 +178,7 @@ async function enter(user) {
       stopData();
       say("lockName", church.name);
       say("brand", church.name);
-      say("userInfo", me.username + " (" + me.role + ")");
+      say("userInfo", me.username);
       if (!church.active) return show("lockBox");
       show("appBox");
       startData(me);
@@ -130,42 +190,34 @@ async function enter(user) {
 }
 
 function startData(me) {
-  document.querySelector('[data-page="Users"]').classList.toggle("hidden", me.role !== "admin");
+  document.querySelectorAll("[data-role]").forEach((el) =>
+    el.classList.toggle("hidden", el.dataset.role !== me.role));
+  openPage("Dashboard");
   listen("choirs", (list) => {
-    $("choirList").innerHTML = "";
-    $("songChoir").innerHTML = "";
-    $("songChoir").add(new Option("Chagua kwaya", ""));
-    list.forEach((item) => {
-      const c = item.data();
-      addItem("choirList", c.name + (c.leader ? " (" + c.leader + ")" : ""));
-      $("songChoir").add(new Option(c.name, item.id));
-    });
+    choirs = list.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name));
+    drawChoirs();
+    drawSongs();
   });
   listen("songs", (list) => {
-    $("songList").innerHTML = "";
-    list.docs.map((item) => item.data()).sort((a, b) => a.title.localeCompare(b.title))
-      .forEach((song) => {
-        const li = addItem("songList", song.title);
-        li.dataset.url = song.url;
-      });
-    filterSongs();
+    songs = list.docs.map((d) => d.data()).sort((a, b) => a.title.localeCompare(b.title));
+    drawChoirs();
+    drawSongs();
   });
   if (me.role === "admin") {
     listen("users", (list) => {
       $("userList").innerHTML = "";
-      list.forEach((item) => addItem("userList", item.data().username + " (" + item.data().role + ")"));
+      list.forEach((d) => addItem("userList", d.data().username + " (" + d.data().role + ")"));
     });
   }
 }
 
-// KWAYA
+// SAJILI KWAYA
 $("addChoirBtn").addEventListener("click", async () => {
   const name = $("choirName").value.trim();
-  const leader = $("choirLeader").value.trim();
   if (!name) return say("choirMsg", "Andika jina la kwaya.");
   try {
-    await addDoc(col("choirs"), { name, leader, createdAt: serverTimestamp() });
-    $("choirName").value = $("choirLeader").value = "";
+    await addDoc(col("choirs"), { name, createdAt: serverTimestamp() });
+    $("choirName").value = "";
     say("choirMsg", "Kwaya imesajiliwa.");
   } catch (error) {
     say("choirMsg", "Imeshindikana: " + error.code);
@@ -201,11 +253,9 @@ $("uploadBtn").addEventListener("click", async () => {
 
 // AKAUNTI ZA IDARA
 $("addUserBtn").addEventListener("click", async () => {
-  const username = $("newUsername").value.trim().toLowerCase();
+  const username = $("newUsername").value.trim();
   const password = $("newPassword").value;
-  if (!/^[a-z0-9._-]+$/.test(username) || password.length < 6) {
-    return say("userMsg", "Username bila nafasi, password herufi 6+.");
-  }
+  if (!userKey(username) || password.length < 6) return say("userMsg", "Andika username na password (herufi 6+).");
   let created = null;
   try {
     await setPersistence(creatorAuth, inMemoryPersistence);
@@ -218,7 +268,7 @@ $("addUserBtn").addEventListener("click", async () => {
     say("userMsg", "Akaunti imetengenezwa.");
   } catch (error) {
     if (created) await deleteUser(created);
-    say("userMsg", "Imeshindikana: " + error.code);
+    say("userMsg", error.code === "auth/email-already-in-use" ? "Username imeshatumika." : "Imeshindikana: " + error.code);
   }
   await signOut(creatorAuth);
 });
@@ -237,33 +287,20 @@ function play(li) {
   $("audio").play().catch((e) => console.error(e));
 }
 function step(direction) {
-  const songs = [...$("songList").querySelectorAll("li:not(.hidden)")];
-  const current = songs.findIndex((li) => li.dataset.url === $("audio").dataset.url);
-  if (songs[current + direction]) play(songs[current + direction]);
+  const items = [...$("songList").querySelectorAll("li:not(.hidden)")];
+  const current = items.findIndex((li) => li.dataset.url === $("audio").dataset.url);
+  if (current >= 0 && items[current + direction]) play(items[current + direction]);
 }
 $("songSearch").addEventListener("input", filterSongs);
-$("songList").addEventListener("click", (e) => e.target.closest("li") && play(e.target.closest("li")));
 $("prevBtn").addEventListener("click", () => step(-1));
 $("nextBtn").addEventListener("click", () => step(1));
 $("audio").addEventListener("ended", () => step(1));
 
 // MENU
+document.querySelectorAll(".nav[data-page]").forEach((b) => b.addEventListener("click", () => openPage(b.dataset.page)));
+$("backBtn").addEventListener("click", () => openPage($("pageTitle").textContent));
 $("deptBtn").addEventListener("click", () => $("deptMenu").classList.toggle("hidden"));
 $("menuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 document.querySelector(".content").addEventListener("click", () => $("sidebar").classList.remove("open"));
-$("logoutBtn").addEventListener("click", () => { $("sidebar").classList.remove("open"); signOut(auth); });
+$("logoutBtn").addEventListener("click", () => signOut(auth));
 $("lockOut").addEventListener("click", () => signOut(auth));
-document.querySelectorAll(".nav[data-page]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const page = btn.dataset.page;
-    document.querySelectorAll(".nav").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    say("pageTitle", page);
-    say("heading", page);
-    $("songSection").classList.toggle("hidden", page !== "Sifa na Muziki");
-    $("choirSection").classList.toggle("hidden", page !== "Sifa na Muziki");
-    $("userSection").classList.toggle("hidden", page !== "Users");
-    say("pageText", page === "Dashboard" ? "Karibu kwenye mfumo." : "");
-    if (btn.id !== "deptBtn") $("sidebar").classList.remove("open");
-  });
-});
