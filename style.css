@@ -57,3 +57,5 @@ li { padding: 12px 4px; border-bottom: 1px solid var(--line); font-weight: 500; 
 #choirList li { cursor: pointer; font-weight: 600; }
 #playlistSection .link { margin: 0 0 10px; }
 .card .logo { display: block; width: 210px; max-width: 100%; margin: 0 auto 14px; border-radius: 14px; }
+#saveMsg { margin: 8px 0; color: var(--green); }
+#songList li.saved::after { content: "  ✓"; color: var(--green); }
