@@ -3,13 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Church App</title>
+  <meta name="theme-color" content="#141414">
+  <title>FPCT Napoco</title>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="login-wrap" id="loginBox">
     <main class="card">
-      <h1>Church App</h1>
+      <img class="logo" src="logo.png" alt="" onerror="this.remove()">
+      <h1>FPCT Napoco</h1>
       <p class="sub">Login into your account</p>
       <input type="text" id="email" placeholder="Username" autocapitalize="none">
       <input type="password" id="password" placeholder="Password">
@@ -20,56 +23,64 @@
 
   <div class="hidden" id="appBox">
     <header class="topbar">
-      <button id="menuBtn">☰</button>
+      <button id="menuBtn">&#9776;</button>
       <strong id="pageTitle">Dashboard</strong>
     </header>
 
     <nav class="sidebar" id="sidebar">
-      <h2>Church App</h2>
+      <img class="logo" src="logo.png" alt="" onerror="this.remove()">
+      <h2>FPCT Napoco</h2>
       <p id="userInfo"></p>
-      <button class="nav active" data-page="Dashboard">🏠 Dashboard</button>
-      <button class="nav" data-page="Departments" id="deptBtn">🏢 Departments ▾</button>
+      <button class="nav active" data-page="Dashboard">Dashboard</button>
+      <button class="nav" data-page="Departments" id="deptBtn">Departments ▾</button>
       <div class="submenu hidden" id="deptMenu">
-        <button class="nav" data-page="Sifa na Muziki">🎵 Sifa na Muziki</button>
+        <button class="nav" data-page="Sifa na Muziki">Sifa na Muziki</button>
       </div>
-      <button class="nav" data-page="Users">👥 Users</button>
-      <button class="nav" id="logoutBtn">🚪 Logout</button>
+      <button class="nav" data-page="Users">Users</button>
+      <button class="nav" id="logoutBtn">Logout</button>
     </nav>
 
     <main class="content">
-      <div class="panel">
-        <h1 id="heading">Dashboard</h1>
-        <p id="pageText">Karibu kwenye mfumo.</p>
+      <h1 id="heading">Dashboard</h1>
+      <p id="pageText">Karibu kwenye mfumo.</p>
 
-        <div class="hidden" id="songSection">
-          <input type="search" id="songSearch" placeholder="🔍 Tafuta wimbo...">
-          <ul id="songList"></ul>
-          <h2>Upload nyimbo</h2>
-          <select id="songChoir"></select>
-          <input type="file" id="songFile" accept="audio/*" multiple>
-          <button class="btn" id="uploadBtn">⬆ Upload</button>
-          <p id="songMsg"></p>
-        </div>
+      <section class="box hidden" id="songSection">
+        <input type="search" id="songSearch" placeholder="Tafuta wimbo">
+        <ul id="songList"></ul>
+        <h2>Upload nyimbo</h2>
+        <select id="songChoir"></select>
+        <input type="file" id="songFile" accept="audio/*" multiple>
+        <button class="btn" id="uploadBtn">Upload</button>
+        <p id="songMsg"></p>
+      </section>
 
-        <div class="hidden" id="choirSection">
-          <h2>Sajili kwaya</h2>
-          <input type="text" id="choirName" placeholder="Jina la kwaya">
-          <input type="text" id="choirLeader" placeholder="Jina la kiongozi (si lazima)">
-          <button class="btn" id="addChoirBtn">+ Sajili Kwaya</button>
-          <p id="choirMsg"></p>
-          <ul id="choirList"></ul>
-        </div>
+      <section class="box hidden" id="choirSection">
+        <h2>Sajili kwaya</h2>
+        <input type="text" id="choirName" placeholder="Jina la kwaya">
+        <input type="text" id="choirLeader" placeholder="Jina la kiongozi (si lazima)">
+        <button class="btn" id="addChoirBtn">Sajili kwaya</button>
+        <p id="choirMsg"></p>
+        <ul id="choirList"></ul>
+      </section>
 
-        <div class="hidden" id="userSection">
-          <h2>Akaunti ya idara</h2>
-          <input type="text" id="newUsername" placeholder="Username, eg; sifa" autocapitalize="none">
-          <input type="text" id="newPassword" placeholder="Password (herufi 6+)">
-          <button class="btn" id="addUserBtn">+ Tengeneza akaunti</button>
-          <p id="userMsg"></p>
-          <ul id="userList"></ul>
-        </div>
-      </div>
+      <section class="box hidden" id="userSection">
+        <h2>Akaunti ya idara</h2>
+        <input type="text" id="newUsername" placeholder="Username, eg; sifa" autocapitalize="none">
+        <input type="text" id="newPassword" placeholder="Password (herufi 6+)">
+        <button class="btn" id="addUserBtn">Tengeneza akaunti</button>
+        <p id="userMsg"></p>
+        <ul id="userList"></ul>
+      </section>
     </main>
+
+    <div id="player" class="hidden">
+      <p id="nowPlaying"></p>
+      <div class="controls">
+        <button id="prevBtn">&laquo;</button>
+        <audio id="audio" controls></audio>
+        <button id="nextBtn">&raquo;</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="script.js"></script>
