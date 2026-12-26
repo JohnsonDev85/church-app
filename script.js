@@ -22,31 +22,26 @@ const supabase = createClient(
   "sb_publishable_BtWQ6fefNoytmC-gTeFCYQ_uJnUXXhE",
   { auth: { persistSession: false } }
 );
-
 const usersRef = collection(db, "churches", "church001", "users");
 const choirsRef = collection(db, "churches", "church001", "choirs");
 const songsRef = collection(db, "churches", "church001", "songs");
 const $ = (id) => document.getElementById(id);
 let stops = [];
 
-function listen(ref, draw) {
-  stops.push(onSnapshot(ref, draw, (error) => console.error(error)));
-}
+const listen = (ref, draw) => stops.push(onSnapshot(ref, draw, (e) => console.error(e)));
 
 function addItem(listId, text) {
   const li = document.createElement("li");
   li.textContent = text;
   $(listId).appendChild(li);
+  return li;
 }
 
 // LOGIN
 $("loginBtn").addEventListener("click", async () => {
   const username = $("email").value.trim().toLowerCase();
   const password = $("password").value;
-  if (!username || !password) {
-    $("message").textContent = "Jaza username na password.";
-    return;
-  }
+  if (!username || !password) return $("message").textContent = "Jaza username na password.";
   const email = username.includes("@") ? username : username + "@church.app";
   $("loginBtn").disabled = true;
   $("message").textContent = "";
@@ -54,8 +49,7 @@ $("loginBtn").addEventListener("click", async () => {
     await signInWithEmailAndPassword(auth, email, password);
   } catch (error) {
     $("message").textContent = error.code === "auth/invalid-credential"
-      ? "Username au password si sahihi."
-      : "Imeshindikana: " + error.code;
+      ? "Username au password si sahihi." : "Imeshindikana: " + error.code;
   }
   $("loginBtn").disabled = false;
 });
@@ -67,6 +61,8 @@ onAuthStateChanged(auth, async (user) => {
   document.querySelector('[data-page="Dashboard"]').click();
 
   if (!user) {
+    $("audio").pause();
+    $("player").classList.add("hidden");
     $("appBox").classList.add("hidden");
     $("loginBox").classList.remove("hidden");
     return;
@@ -76,8 +72,7 @@ onAuthStateChanged(auth, async (user) => {
     const snap = await getDoc(doc(usersRef, user.uid));
     if (!snap.exists()) {
       $("message").textContent = "Akaunti hii haijasajiliwa.";
-      await signOut(auth);
-      return;
+      return signOut(auth);
     }
     const data = snap.data();
     $("userInfo").textContent = data.username + " (" + data.role + ")";
@@ -90,10 +85,10 @@ onAuthStateChanged(auth, async (user) => {
       const selected = $("songChoir").value;
       $("choirList").innerHTML = "";
       $("songChoir").innerHTML = "";
-      $("songChoir").add(new Option("-- Chagua kwaya --", ""));
+      $("songChoir").add(new Option("Chagua kwaya", ""));
       list.forEach((item) => {
         const c = item.data();
-        addItem("choirList", "🎤 " + c.name + (c.leader ? " (" + c.leader + ")" : ""));
+        addItem("choirList", c.name + (c.leader ? " (" + c.leader + ")" : ""));
         $("songChoir").add(new Option(c.name, item.id));
       });
       $("songChoir").value = selected;
@@ -101,17 +96,20 @@ onAuthStateChanged(auth, async (user) => {
 
     listen(songsRef, (list) => {
       $("songList").innerHTML = "";
-      list.docs
-        .map((item) => item.data().title)
-        .sort((a, b) => a.localeCompare(b))
-        .forEach((title) => addItem("songList", "🎵 " + title));
+      list.docs.map((item) => item.data())
+        .sort((a, b) => a.title.localeCompare(b.title))
+        .forEach((song) => {
+          const li = addItem("songList", song.title);
+          li.dataset.url = song.url;
+          li.classList.toggle("playing", song.url === $("audio").dataset.url);
+        });
       filterSongs();
     });
 
     if (data.role === "admin") {
       listen(usersRef, (list) => {
         $("userList").innerHTML = "";
-        list.forEach((item) => addItem("userList", "👤 " + item.data().username + " (" + item.data().role + ")"));
+        list.forEach((item) => addItem("userList", item.data().username + " (" + item.data().role + ")"));
       });
     }
   } catch (error) {
@@ -124,16 +122,13 @@ onAuthStateChanged(auth, async (user) => {
 $("addChoirBtn").addEventListener("click", async () => {
   const name = $("choirName").value.trim();
   const leader = $("choirLeader").value.trim();
-  if (!name) {
-    $("choirMsg").textContent = "Andika jina la kwaya.";
-    return;
-  }
+  if (!name) return $("choirMsg").textContent = "Andika jina la kwaya.";
   $("addChoirBtn").disabled = true;
   try {
     await addDoc(choirsRef, { name, leader, createdAt: serverTimestamp() });
     $("choirName").value = "";
     $("choirLeader").value = "";
-    $("choirMsg").textContent = "✅ Kwaya imesajiliwa.";
+    $("choirMsg").textContent = "Kwaya imesajiliwa.";
   } catch (error) {
     $("choirMsg").textContent = "Imeshindikana: " + error.code;
   }
@@ -144,15 +139,12 @@ $("addChoirBtn").addEventListener("click", async () => {
 $("uploadBtn").addEventListener("click", async () => {
   const choirId = $("songChoir").value;
   const files = [...$("songFile").files];
-  if (!choirId || files.length === 0) {
-    $("songMsg").textContent = "Chagua kwaya na nyimbo.";
-    return;
-  }
+  if (!choirId || !files.length) return $("songMsg").textContent = "Chagua kwaya na nyimbo.";
   $("uploadBtn").disabled = true;
   const failed = [];
 
   for (const [i, file] of files.entries()) {
-    $("songMsg").textContent = "⏳ Inapakia " + (i + 1) + " kati ya " + files.length + "...";
+    $("songMsg").textContent = "Inapakia " + (i + 1) + " kati ya " + files.length + "...";
     const title = file.name.replace(/\.[^/.]+$/, "");
     try {
       if (file.size > 20 * 1024 * 1024) throw new Error("Kubwa kuliko MB 20");
@@ -169,8 +161,7 @@ $("uploadBtn").addEventListener("click", async () => {
 
   $("songFile").value = "";
   $("songMsg").textContent = failed.length
-    ? "⚠️ Zimeshindikana: " + failed.join(", ")
-    : "✅ Nyimbo " + files.length + " zimepakiwa.";
+    ? "Zimeshindikana: " + failed.join(", ") : "Nyimbo " + files.length + " zimepakiwa.";
   $("uploadBtn").disabled = false;
 });
 
@@ -183,13 +174,34 @@ function filterSongs() {
 }
 $("songSearch").addEventListener("input", filterSongs);
 
+// PLAYER
+function play(li) {
+  $("audio").src = li.dataset.url;
+  $("audio").dataset.url = li.dataset.url;
+  $("nowPlaying").textContent = li.textContent;
+  $("player").classList.remove("hidden");
+  $("songList").querySelectorAll("li").forEach((x) => x.classList.toggle("playing", x === li));
+  $("audio").play().catch((e) => console.error(e));
+}
+function step(direction) {
+  const songs = [...$("songList").querySelectorAll("li:not(.hidden)")];
+  const current = songs.findIndex((li) => li.dataset.url === $("audio").dataset.url);
+  if (songs[current + direction]) play(songs[current + direction]);
+}
+$("songList").addEventListener("click", (e) => {
+  const li = e.target.closest("li");
+  if (li) play(li);
+});
+$("prevBtn").addEventListener("click", () => step(-1));
+$("nextBtn").addEventListener("click", () => step(1));
+$("audio").addEventListener("ended", () => step(1));
+
 // AKAUNTI ZA IDARA
 $("addUserBtn").addEventListener("click", async () => {
   const username = $("newUsername").value.trim().toLowerCase();
   const password = $("newPassword").value;
   if (!/^[a-z0-9._-]+$/.test(username) || password.length < 6) {
-    $("userMsg").textContent = "Username bila nafasi, password angalau herufi 6.";
-    return;
+    return $("userMsg").textContent = "Username bila nafasi, password angalau herufi 6.";
   }
   let created = null;
   try {
@@ -198,7 +210,7 @@ $("addUserBtn").addEventListener("click", async () => {
     await setDoc(doc(usersRef, created.uid), { username, role: "music" });
     $("newUsername").value = "";
     $("newPassword").value = "";
-    $("userMsg").textContent = "✅ Akaunti imetengenezwa.";
+    $("userMsg").textContent = "Akaunti imetengenezwa.";
   } catch (error) {
     if (created) await deleteUser(created);
     $("userMsg").textContent = "Imeshindikana: " + error.code;
