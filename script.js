@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, deleteUser, setPersistence, inMemoryPersistence }
   from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, addDoc, onSnapshot, serverTimestamp, writeBatch }
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, collection, addDoc, onSnapshot, serverTimestamp, writeBatch }
   from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -15,7 +15,9 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+});
 const creatorAuth = getAuth(initializeApp(firebaseConfig, "creator"));
 const supabase = createClient("https://palijbpajunqctnbzxkr.supabase.co",
   "sb_publishable_BtWQ6fefNoytmC-gTeFCYQ_uJnUXXhE", { auth: { persistSession: false } });
@@ -304,3 +306,5 @@ $("menuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open
 document.querySelector(".content").addEventListener("click", () => $("sidebar").classList.remove("open"));
 $("logoutBtn").addEventListener("click", () => signOut(auth));
 $("lockOut").addEventListener("click", () => signOut(auth));
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
