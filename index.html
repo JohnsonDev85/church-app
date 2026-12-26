@@ -40,42 +40,58 @@
       <h2 id="brand"></h2>
       <p id="userInfo"></p>
       <button class="nav active" data-page="Dashboard">Dashboard</button>
-      <button class="nav" data-page="Departments" id="deptBtn">Departments ▾</button>
-      <div class="submenu hidden" id="deptMenu">
-        <button class="nav" data-page="Sifa na Muziki">Sifa na Muziki</button>
+      <div data-role="admin">
+        <button class="nav" id="deptBtn">Departments ▾</button>
+        <div class="submenu hidden" id="deptMenu">
+          <button class="nav" data-page="Sifa na Muziki">Sifa na Muziki</button>
+        </div>
+        <button class="nav" data-page="Users">Users</button>
       </div>
-      <button class="nav" data-page="Users">Users</button>
+      <div data-role="music">
+        <button class="nav" data-page="Choirs">Choirs</button>
+        <button class="nav" data-page="Sajili Kwaya">Sajili Kwaya</button>
+        <button class="nav" data-page="Upload">Upload</button>
+      </div>
       <button class="nav" id="logoutBtn">Logout</button>
     </nav>
+
     <main class="content">
       <h1 id="heading">Dashboard</h1>
-      <p id="pageText">Karibu kwenye mfumo.</p>
-      <section class="box hidden" id="songSection">
+
+      <section class="box hidden" id="choirSection">
+        <ul id="choirList"></ul>
+      </section>
+
+      <section class="box hidden" id="playlistSection">
+        <button class="link" id="backBtn">&larr; Rudi kwenye choirs</button>
+        <h2 id="playlistName"></h2>
         <input type="search" id="songSearch" placeholder="Tafuta wimbo">
         <ul id="songList"></ul>
-        <h2>Upload nyimbo</h2>
+      </section>
+
+      <section class="box hidden" id="registerSection">
+        <input type="text" id="choirName" placeholder="Jina la kwaya">
+        <button class="btn" id="addChoirBtn">Sajili kwaya</button>
+        <p id="choirMsg"></p>
+      </section>
+
+      <section class="box hidden" id="uploadSection">
         <select id="songChoir"></select>
         <input type="file" id="songFile" accept="audio/*" multiple>
         <button class="btn" id="uploadBtn">Upload</button>
         <p id="songMsg"></p>
       </section>
-      <section class="box hidden" id="choirSection">
-        <h2>Sajili kwaya</h2>
-        <input type="text" id="choirName" placeholder="Jina la kwaya">
-        <input type="text" id="choirLeader" placeholder="Jina la kiongozi (si lazima)">
-        <button class="btn" id="addChoirBtn">Sajili kwaya</button>
-        <p id="choirMsg"></p>
-        <ul id="choirList"></ul>
-      </section>
+
       <section class="box hidden" id="userSection">
         <h2>Akaunti ya idara</h2>
-        <input type="text" id="newUsername" placeholder="Username ya idara" autocapitalize="none">
+        <input type="text" id="newUsername" placeholder="Username ya idara">
         <input type="text" id="newPassword" placeholder="Password (herufi 6+)">
         <button class="btn" id="addUserBtn">Tengeneza akaunti</button>
         <p id="userMsg"></p>
         <ul id="userList"></ul>
       </section>
     </main>
+
     <div id="player" class="hidden">
       <p id="nowPlaying"></p>
       <div class="controls">
