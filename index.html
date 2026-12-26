@@ -3,21 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#141414">
-  <title>FPCT Napoco</title>
+  <title>Church App</title>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="login-wrap" id="loginBox">
     <main class="card">
-      <img class="logo" src="logo.png" alt="" onerror="this.remove()">
-      <h1>FPCT Napoco</h1>
-      <p class="sub">Login into your account</p>
+      <h1>Church App</h1>
+      <p class="sub" id="formTitle">Login into your account</p>
+      <input type="text" id="churchName" class="hidden" placeholder="Jina la kanisa">
       <input type="text" id="email" placeholder="Username" autocapitalize="none">
       <input type="password" id="password" placeholder="Password">
       <button class="btn" id="loginBtn">Login</button>
+      <button class="link" id="switchBtn">Sajili kanisa jipya</button>
       <p id="message"></p>
+    </main>
+  </div>
+
+  <div class="login-wrap hidden" id="lockBox">
+    <main class="card">
+      <h1>Akaunti imefungwa</h1>
+      <p class="sub" id="lockName"></p>
+      <p>Contact system administrator</p>
+      <p><a href="tel:+255774633472">+255774633472</a></p>
+      <button class="link" id="lockOut">Logout</button>
     </main>
   </div>
 
@@ -26,10 +36,8 @@
       <button id="menuBtn">&#9776;</button>
       <strong id="pageTitle">Dashboard</strong>
     </header>
-
     <nav class="sidebar" id="sidebar">
-      <img class="logo" src="logo.png" alt="" onerror="this.remove()">
-      <h2>FPCT Napoco</h2>
+      <h2 id="brand"></h2>
       <p id="userInfo"></p>
       <button class="nav active" data-page="Dashboard">Dashboard</button>
       <button class="nav" data-page="Departments" id="deptBtn">Departments ▾</button>
@@ -39,11 +47,9 @@
       <button class="nav" data-page="Users">Users</button>
       <button class="nav" id="logoutBtn">Logout</button>
     </nav>
-
     <main class="content">
       <h1 id="heading">Dashboard</h1>
       <p id="pageText">Karibu kwenye mfumo.</p>
-
       <section class="box hidden" id="songSection">
         <input type="search" id="songSearch" placeholder="Tafuta wimbo">
         <ul id="songList"></ul>
@@ -53,7 +59,6 @@
         <button class="btn" id="uploadBtn">Upload</button>
         <p id="songMsg"></p>
       </section>
-
       <section class="box hidden" id="choirSection">
         <h2>Sajili kwaya</h2>
         <input type="text" id="choirName" placeholder="Jina la kwaya">
@@ -62,17 +67,15 @@
         <p id="choirMsg"></p>
         <ul id="choirList"></ul>
       </section>
-
       <section class="box hidden" id="userSection">
         <h2>Akaunti ya idara</h2>
-        <input type="text" id="newUsername" placeholder="Username, eg; sifa" autocapitalize="none">
+        <input type="text" id="newUsername" placeholder="Username ya idara" autocapitalize="none">
         <input type="text" id="newPassword" placeholder="Password (herufi 6+)">
         <button class="btn" id="addUserBtn">Tengeneza akaunti</button>
         <p id="userMsg"></p>
         <ul id="userList"></ul>
       </section>
     </main>
-
     <div id="player" class="hidden">
       <p id="nowPlaying"></p>
       <div class="controls">
@@ -82,7 +85,6 @@
       </div>
     </div>
   </div>
-
   <script type="module" src="script.js"></script>
 </body>
 </html>
