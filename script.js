@@ -281,11 +281,23 @@ function filterSongs() {
   $("songList").querySelectorAll("li").forEach((li) =>
     li.classList.toggle("hidden", !li.textContent.toLowerCase().includes(word)));
 }
-function play(li) {
-  $("audio").src = $("audio").dataset.url = li.dataset.url;
+let blobUrl = null;
+
+async function play(li) {
+  const url = li.dataset.url;
+  $("audio").dataset.url = url;
   say("nowPlaying", li.textContent);
   $("player").classList.remove("hidden");
   $("songList").querySelectorAll("li").forEach((x) => x.classList.toggle("playing", x === li));
+
+  const cache = await caches.open("church-songs");
+  const saved = await cache.match(url);
+  const blob = saved ? await saved.blob() : null;
+  if ($("audio").dataset.url !== url) return;
+
+  if (blobUrl) URL.revokeObjectURL(blobUrl);
+  blobUrl = blob ? URL.createObjectURL(blob) : null;
+  $("audio").src = blobUrl || url;
   $("audio").play().catch((e) => console.error(e));
 }
 function step(direction) {
@@ -308,3 +320,35 @@ $("logoutBtn").addEventListener("click", () => signOut(auth));
 $("lockOut").addEventListener("click", () => signOut(auth));
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+
+// PAKUA NYIMBO ZA OFFLINE
+async function markSaved() {
+  const cache = await caches.open("church-songs");
+  for (const li of $("songList").querySelectorAll("li")) {
+    li.classList.toggle("saved", !!(await cache.match(li.dataset.url)));
+  }
+}
+new MutationObserver(() => { say("saveMsg", ""); markSaved(); })
+  .observe($("songList"), { childList: true });
+
+$("saveBtn").addEventListener("click", async () => {
+  const items = [...$("songList").querySelectorAll("li")];
+  const cache = await caches.open("church-songs");
+  if (navigator.storage?.persist) navigator.storage.persist();
+  $("saveBtn").disabled = true;
+  let failed = 0;
+
+  for (const [i, li] of items.entries()) {
+    say("saveMsg", "Inapakua " + (i + 1) + " kati ya " + items.length + "...");
+    try {
+      if (!(await cache.match(li.dataset.url))) await cache.add(li.dataset.url);
+      li.classList.add("saved");
+    } catch (error) {
+      console.error(error);
+      failed++;
+    }
+  }
+
+  say("saveMsg", failed ? "Nyimbo " + failed + " zimeshindikana. Jaribu tena." : "Ziko tayari bila internet.");
+  $("saveBtn").disabled = false;
+});
