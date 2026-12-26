@@ -11,9 +11,7 @@
     <main class="card">
       <h1>Church App</h1>
       <p class="sub">Login into your account</p>
-      <label>Username</label>
-      <input type="text" id="email" placeholder="eg; homechurch" autocapitalize="none">
-      <label>Password</label>
+      <input type="text" id="email" placeholder="Username" autocapitalize="none">
       <input type="password" id="password" placeholder="Password">
       <button class="btn" id="loginBtn">Login</button>
       <p id="message"></p>
@@ -43,23 +41,23 @@
         <h1 id="heading">Dashboard</h1>
         <p id="pageText">Karibu kwenye mfumo.</p>
 
+        <div class="hidden" id="songSection">
+          <input type="search" id="songSearch" placeholder="🔍 Tafuta wimbo...">
+          <ul id="songList"></ul>
+          <h2>Upload nyimbo</h2>
+          <select id="songChoir"></select>
+          <input type="file" id="songFile" accept="audio/*" multiple>
+          <button class="btn" id="uploadBtn">⬆ Upload</button>
+          <p id="songMsg"></p>
+        </div>
+
         <div class="hidden" id="choirSection">
           <h2>Sajili kwaya</h2>
           <input type="text" id="choirName" placeholder="Jina la kwaya">
-          <input type="text" id="choirLeader" placeholder="Jina la kiongozi">
+          <input type="text" id="choirLeader" placeholder="Jina la kiongozi (si lazima)">
           <button class="btn" id="addChoirBtn">+ Sajili Kwaya</button>
           <p id="choirMsg"></p>
           <ul id="choirList"></ul>
-        </div>
-
-        <div class="hidden" id="songSection">
-          <h2>Upload wimbo</h2>
-          <select id="songChoir"></select>
-          <input type="text" id="songTitle" placeholder="Jina la wimbo">
-          <input type="file" id="songFile" accept="audio/*">
-          <button class="btn" id="uploadBtn">⬆ Upload</button>
-          <p id="songMsg"></p>
-          <ul id="songList"></ul>
         </div>
 
         <div class="hidden" id="userSection">
