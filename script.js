@@ -27,8 +27,17 @@ const usersRef = collection(db, "churches", "church001", "users");
 const choirsRef = collection(db, "churches", "church001", "choirs");
 const songsRef = collection(db, "churches", "church001", "songs");
 const $ = (id) => document.getElementById(id);
-const navButtons = document.querySelectorAll(".nav[data-page]");
 let stops = [];
+
+function listen(ref, draw) {
+  stops.push(onSnapshot(ref, draw, (error) => console.error(error)));
+}
+
+function addItem(listId, text) {
+  const li = document.createElement("li");
+  li.textContent = text;
+  $(listId).appendChild(li);
+}
 
 // LOGIN
 $("loginBtn").addEventListener("click", async () => {
@@ -51,23 +60,10 @@ $("loginBtn").addEventListener("click", async () => {
   $("loginBtn").disabled = false;
 });
 
-function listen(ref, draw) {
-  stops.push(onSnapshot(ref, draw, (error) => console.error(error)));
-}
-
-function addItem(listId, text) {
-  const li = document.createElement("li");
-  li.textContent = text;
-  $(listId).appendChild(li);
-}
-
-// USER AKIINGIA AU KUTOKA
 onAuthStateChanged(auth, async (user) => {
   stops.forEach((stop) => stop());
   stops = [];
-  ["choirList", "songList", "songChoir", "userList"].forEach((id) => {
-    if ($(id)) $(id).innerHTML = "";
-  });
+  ["choirList", "songList", "songChoir", "userList"].forEach((id) => $(id).innerHTML = "");
   document.querySelector('[data-page="Dashboard"]').click();
 
   if (!user) {
@@ -91,6 +87,7 @@ onAuthStateChanged(auth, async (user) => {
     document.querySelector('[data-page="Users"]').classList.toggle("hidden", data.role !== "admin");
 
     listen(choirsRef, (list) => {
+      const selected = $("songChoir").value;
       $("choirList").innerHTML = "";
       $("songChoir").innerHTML = "";
       $("songChoir").add(new Option("-- Chagua kwaya --", ""));
@@ -99,14 +96,19 @@ onAuthStateChanged(auth, async (user) => {
         addItem("choirList", "🎤 " + c.name + (c.leader ? " (" + c.leader + ")" : ""));
         $("songChoir").add(new Option(c.name, item.id));
       });
+      $("songChoir").value = selected;
     });
 
     listen(songsRef, (list) => {
       $("songList").innerHTML = "";
-      list.forEach((item) => addItem("songList", "🎵 " + item.data().title));
+      list.docs
+        .map((item) => item.data().title)
+        .sort((a, b) => a.localeCompare(b))
+        .forEach((title) => addItem("songList", "🎵 " + title));
+      filterSongs();
     });
 
-    if (data.role === "admin" && $("userList")) {
+    if (data.role === "admin") {
       listen(usersRef, (list) => {
         $("userList").innerHTML = "";
         list.forEach((item) => addItem("userList", "👤 " + item.data().username + " (" + item.data().role + ")"));
@@ -141,55 +143,68 @@ $("addChoirBtn").addEventListener("click", async () => {
 // UPLOAD WIMBO
 $("uploadBtn").addEventListener("click", async () => {
   const choirId = $("songChoir").value;
-  const title = $("songTitle").value.trim();
-  const file = $("songFile").files[0];
-  if (!choirId || !title || !file) {
-    $("songMsg").textContent = "Chagua kwaya, andika jina na uchague audio.";
-    return;
-  }
-  if (file.size > 20 * 1024 * 1024) {
-    $("songMsg").textContent = "Faili ni kubwa kuliko MB 20.";
+  const files = [...$("songFile").files];
+  if (!choirId || files.length === 0) {
+    $("songMsg").textContent = "Chagua kwaya na nyimbo.";
     return;
   }
   $("uploadBtn").disabled = true;
-  $("songMsg").textContent = "⏳ Inapakia...";
-  try {
-    const path = "church001/" + choirId + "/" + Date.now() + "." + file.name.split(".").pop().toLowerCase();
-    const { error } = await supabase.storage.from("songs").upload(path, file, { contentType: file.type });
-    if (error) throw error;
-    const url = supabase.storage.from("songs").getPublicUrl(path).data.publicUrl;
-    await addDoc(songsRef, { title, choirId, url, path, createdAt: serverTimestamp() });
-    $("songTitle").value = "";
-    $("songFile").value = "";
-    $("songMsg").textContent = "✅ Wimbo umepakiwa.";
-  } catch (error) {
-    $("songMsg").textContent = "Imeshindikana: " + error.message;
+  const failed = [];
+
+  for (const [i, file] of files.entries()) {
+    $("songMsg").textContent = "⏳ Inapakia " + (i + 1) + " kati ya " + files.length + "...";
+    const title = file.name.replace(/\.[^/.]+$/, "");
+    try {
+      if (file.size > 20 * 1024 * 1024) throw new Error("Kubwa kuliko MB 20");
+      const path = "church001/" + choirId + "/" + Date.now() + "." + file.name.split(".").pop().toLowerCase();
+      const { error } = await supabase.storage.from("songs").upload(path, file, { contentType: file.type });
+      if (error) throw error;
+      const url = supabase.storage.from("songs").getPublicUrl(path).data.publicUrl;
+      await addDoc(songsRef, { title, choirId, url, path, createdAt: serverTimestamp() });
+    } catch (error) {
+      console.error(error);
+      failed.push(title);
+    }
   }
+
+  $("songFile").value = "";
+  $("songMsg").textContent = failed.length
+    ? "⚠️ Zimeshindikana: " + failed.join(", ")
+    : "✅ Nyimbo " + files.length + " zimepakiwa.";
   $("uploadBtn").disabled = false;
 });
 
-// AKAUNTI ZA IDARA (inafanya kazi ukiwa umeweka userSection)
-if ($("addUserBtn")) {
-  $("addUserBtn").addEventListener("click", async () => {
-    const username = $("newUsername").value.trim().toLowerCase();
-    const password = $("newPassword").value;
-    if (!/^[a-z0-9._-]+$/.test(username) || password.length < 6) {
-      $("userMsg").textContent = "Username bila nafasi, password angalau herufi 6.";
-      return;
-    }
-    let created = null;
-    try {
-      await setPersistence(creatorAuth, inMemoryPersistence);
-      created = (await createUserWithEmailAndPassword(creatorAuth, username + "@church.app", password)).user;
-      await setDoc(doc(usersRef, created.uid), { username, role: "music" });
-      $("userMsg").textContent = "✅ Akaunti imetengenezwa.";
-    } catch (error) {
-      if (created) await deleteUser(created);
-      $("userMsg").textContent = "Imeshindikana: " + error.code;
-    }
-    await signOut(creatorAuth);
+// SEARCH
+function filterSongs() {
+  const word = $("songSearch").value.trim().toLowerCase();
+  $("songList").querySelectorAll("li").forEach((li) => {
+    li.classList.toggle("hidden", !li.textContent.toLowerCase().includes(word));
   });
 }
+$("songSearch").addEventListener("input", filterSongs);
+
+// AKAUNTI ZA IDARA
+$("addUserBtn").addEventListener("click", async () => {
+  const username = $("newUsername").value.trim().toLowerCase();
+  const password = $("newPassword").value;
+  if (!/^[a-z0-9._-]+$/.test(username) || password.length < 6) {
+    $("userMsg").textContent = "Username bila nafasi, password angalau herufi 6.";
+    return;
+  }
+  let created = null;
+  try {
+    await setPersistence(creatorAuth, inMemoryPersistence);
+    created = (await createUserWithEmailAndPassword(creatorAuth, username + "@church.app", password)).user;
+    await setDoc(doc(usersRef, created.uid), { username, role: "music" });
+    $("newUsername").value = "";
+    $("newPassword").value = "";
+    $("userMsg").textContent = "✅ Akaunti imetengenezwa.";
+  } catch (error) {
+    if (created) await deleteUser(created);
+    $("userMsg").textContent = "Imeshindikana: " + error.code;
+  }
+  await signOut(creatorAuth);
+});
 
 // MENU
 $("deptBtn").addEventListener("click", () => $("deptMenu").classList.toggle("hidden"));
@@ -200,7 +215,7 @@ $("logoutBtn").addEventListener("click", () => {
   signOut(auth);
 });
 
-navButtons.forEach((btn) => {
+document.querySelectorAll(".nav[data-page]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const page = btn.dataset.page;
     const isMusic = page === "Sifa na Muziki";
@@ -208,11 +223,10 @@ navButtons.forEach((btn) => {
     btn.classList.add("active");
     $("pageTitle").textContent = page;
     $("heading").textContent = page;
-    $("choirSection").classList.toggle("hidden", !isMusic);
     $("songSection").classList.toggle("hidden", !isMusic);
-    if ($("userSection")) $("userSection").classList.toggle("hidden", page !== "Users");
-    $("pageText").textContent = isMusic ? "Kwaya na nyimbo."
-      : page === "Dashboard" ? "Karibu kwenye mfumo." : "";
+    $("choirSection").classList.toggle("hidden", !isMusic);
+    $("userSection").classList.toggle("hidden", page !== "Users");
+    $("pageText").textContent = page === "Dashboard" ? "Karibu kwenye mfumo." : "";
     if (btn.id !== "deptBtn") $("sidebar").classList.remove("open");
   });
 });
