@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Church App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="login-wrap" id="loginBox">
+    <main class="card">
+      <h1>Church App</h1>
+      <p class="sub">Login into your account</p>
+      <label>Username</label>
+      <input type="text" id="email" placeholder="eg; homechurch" autocapitalize="none">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Password">
+      <button class="btn" id="loginBtn">Login</button>
+      <p id="message"></p>
+    </main>
+  </div>
+
+  <div class="hidden" id="appBox">
+    <header class="topbar">
+      <button id="menuBtn">☰</button>
+      <strong id="pageTitle">Dashboard</strong>
+    </header>
+
+    <nav class="sidebar" id="sidebar">
+      <h2>Church App</h2>
+      <p id="userInfo"></p>
+      <button class="nav active" data-page="Dashboard">🏠 Dashboard</button>
+      <button class="nav" data-page="Departments" id="deptBtn">🏢 Departments ▾</button>
+      <div class="submenu hidden" id="deptMenu">
+        <button class="nav" data-page="Sifa na Muziki">🎵 Sifa na Muziki</button>
+      </div>
+      <button class="nav" data-page="Users">👥 Users</button>
+      <button class="nav" id="logoutBtn">🚪 Logout</button>
+    </nav>
+
+    <main class="content">
+      <div class="panel">
+        <h1 id="heading">Dashboard</h1>
+        <p id="pageText">Karibu kwenye mfumo.</p>
+
+        <div class="hidden" id="choirSection">
+          <h2>Sajili kwaya</h2>
+          <input type="text" id="choirName" placeholder="Jina la kwaya">
+          <input type="text" id="choirLeader" placeholder="Jina la kiongozi">
+          <button class="btn" id="addChoirBtn">+ Sajili Kwaya</button>
+          <p id="choirMsg"></p>
+          <ul id="choirList"></ul>
+        </div>
+
+        <div class="hidden" id="songSection">
+          <h2>Upload wimbo</h2>
+          <select id="songChoir"></select>
+          <input type="text" id="songTitle" placeholder="Jina la wimbo">
+          <input type="file" id="songFile" accept="audio/*">
+          <button class="btn" id="uploadBtn">⬆ Upload</button>
+          <p id="songMsg"></p>
+          <ul id="songList"></ul>
+        </div>
+
+        <div class="hidden" id="userSection">
+          <h2>Akaunti ya idara</h2>
+          <input type="text" id="newUsername" placeholder="Username, eg; sifa" autocapitalize="none">
+          <input type="text" id="newPassword" placeholder="Password (herufi 6+)">
+          <button class="btn" id="addUserBtn">+ Tengeneza akaunti</button>
+          <p id="userMsg"></p>
+          <ul id="userList"></ul>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
