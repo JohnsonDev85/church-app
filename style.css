@@ -56,3 +56,4 @@ li { padding: 12px 4px; border-bottom: 1px solid var(--line); font-weight: 500; 
 .card a { display: inline-block; margin-top: 6px; font-size: 22px; font-weight: 700; color: var(--black); }
 #choirList li { cursor: pointer; font-weight: 600; }
 #playlistSection .link { margin: 0 0 10px; }
+.card .logo { display: block; width: 210px; max-width: 100%; margin: 0 auto 14px; border-radius: 14px; }
