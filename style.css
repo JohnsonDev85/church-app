@@ -68,3 +68,13 @@ li { padding: 12px 4px; border-bottom: 1px solid var(--line); font-weight: 500; 
   #player { left: 240px; }
 }
 .hidden, #songList li.hidden { display: none !important; }
+#songList li, #serviceList li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; cursor: pointer; }
+#serviceList li.playing { color: var(--green); font-weight: 700; }
+#serviceList li.saved::after { content: "✓"; color: var(--green); }
+.addsvc, .up, .drop { background: none; border: 0; font-weight: 600; font-size: 13px; color: var(--green); }
+.addsvc, .up { margin-left: auto; }
+.addsvc ~ .edit { margin-left: 0; }
+.addsvc::after { content: "+ Ibada"; }
+.up::after { content: "↑ Juu"; }
+.drop { color: #b3261e; }
+.drop::after { content: "Ondoa"; }
