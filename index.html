@@ -55,6 +55,7 @@
         </div>
         <button class="nav" data-page="Users">Users</button>
       </div>
+            <button class="nav" data-page="Ibada">Ibada</button>
       <div data-role="music">
         <button class="nav" data-page="Choirs">Choirs</button>
         <button class="nav" data-page="Sajili Kwaya">Sajili Kwaya</button>
@@ -78,7 +79,12 @@
         <input type="search" id="songSearch" placeholder="Tafuta wimbo">
         <ul id="songList"></ul>
       </section>
-
+      <section class="box hidden" id="serviceSection">
+        <button class="btn" id="saveServiceBtn">Pakua kwa ajili ya offline</button>
+        <p id="serviceMsg"></p>
+        <label><input type="checkbox" id="autoNext" checked style="width:auto"> Endelea na wimbo unaofuata</label>
+        <ul id="serviceList"></ul>
+      </section>
       <section class="box hidden" id="registerSection">
         <input type="text" id="choirName" placeholder="Jina la kwaya">
         <button class="btn" id="addChoirBtn">Sajili kwaya</button>
