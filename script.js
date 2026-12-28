@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, deleteUser, setPersistence, inMemoryPersistence }
   from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, collection, addDoc, onSnapshot, serverTimestamp, writeBatch }
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, collection, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, writeBatch }
   from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -25,13 +25,12 @@ const supabase = createClient("https://palijbpajunqctnbzxkr.supabase.co",
 const $ = (id) => document.getElementById(id);
 const say = (id, text) => $(id).textContent = text;
 const col = (name) => collection(db, "churches", churchId, name);
-// Username yoyote inageuzwa kuwa email ya ndani
 const userKey = (name) => name.toLowerCase().replace(/[^a-z0-9._-]/g, "")
   .replace(/\.+/g, ".").replace(/^\.|\.$/g, "");
 const toEmail = (name) => userKey(name) + "@church.app";
 
 let churchId = null, stops = [], stopChurch = null, registering = false, registerMode = false;
-let choirs = [], songs = [], openId = null;
+let choirs = [], songs = [], openId = null, blobUrl = null;
 
 function show(id) {
   ["loginBox", "lockBox", "appBox"].forEach((x) => $(x).classList.toggle("hidden", x !== id));
@@ -79,6 +78,22 @@ function openChoir(id) {
   drawSongs();
 }
 
+// CHANGE NA DELETE
+function actionButton(li, type, label, action) {
+  const btn = document.createElement("button");
+  btn.className = type;
+  btn.setAttribute("aria-label", label);
+  btn.onclick = (e) => { e.stopPropagation(); action(); };
+  li.appendChild(btn);
+}
+const canEdit = () => !document.querySelector('[data-role="music"]').classList.contains("hidden");
+const failed = (e) => alert("Imeshindikana: " + e.code);
+
+function rename(ref, field, current) {
+  const value = prompt("Jina jipya:", current)?.trim();
+  if (value) updateDoc(ref, { [field]: value }).catch(failed);
+}
+
 function drawChoirs() {
   const selected = $("songChoir").value;
   $("choirList").innerHTML = "";
@@ -89,6 +104,13 @@ function drawChoirs() {
     const li = addItem("choirList", c.name + " (" + count + ")");
     li.onclick = () => openChoir(c.id);
     $("songChoir").add(new Option(c.name, c.id));
+    if (!canEdit()) return;
+    const ref = doc(col("choirs"), c.id);
+    actionButton(li, "edit", "Change", () => rename(ref, "name", c.name));
+    actionButton(li, "remove", "Delete", () => {
+      if (count) return alert("Futa kwanza nyimbo za kwaya hii.");
+      if (confirm("Delete kwaya " + c.name + "?")) deleteDoc(ref).catch(failed);
+    });
   });
   if (!choirs.length) addItem("choirList", "Bado hakuna kwaya.");
   $("songChoir").value = selected;
@@ -104,6 +126,14 @@ function drawSongs() {
     li.dataset.url = song.url;
     li.classList.toggle("playing", song.url === $("audio").dataset.url);
     li.onclick = () => play(li);
+    if (!canEdit()) return;
+    const ref = doc(col("songs"), song.id);
+    actionButton(li, "edit", "Change", () => rename(ref, "title", song.title));
+    actionButton(li, "remove", "Delete", () => {
+      if (!confirm("Delete wimbo " + song.title + "?")) return;
+      deleteDoc(ref).catch(failed);
+      caches.open("church-songs").then((c) => c.delete(song.url));
+    });
   });
   filterSongs();
 }
@@ -201,7 +231,7 @@ function startData(me) {
     drawSongs();
   });
   listen("songs", (list) => {
-    songs = list.docs.map((d) => d.data()).sort((a, b) => a.title.localeCompare(b.title));
+    songs = list.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.title.localeCompare(b.title));
     drawChoirs();
     drawSongs();
   });
@@ -232,7 +262,7 @@ $("uploadBtn").addEventListener("click", async () => {
   const files = [...$("songFile").files];
   if (!choirId || !files.length) return say("songMsg", "Chagua kwaya na nyimbo.");
   $("uploadBtn").disabled = true;
-  const failed = [];
+  const missed = [];
   for (const [i, file] of files.entries()) {
     say("songMsg", "Inapakia " + (i + 1) + " kati ya " + files.length + "...");
     const title = file.name.replace(/\.[^/.]+$/, "");
@@ -245,11 +275,11 @@ $("uploadBtn").addEventListener("click", async () => {
       await addDoc(col("songs"), { title, choirId, url, path, createdAt: serverTimestamp() });
     } catch (error) {
       console.error(error);
-      failed.push(title);
+      missed.push(title);
     }
   }
   $("songFile").value = "";
-  say("songMsg", failed.length ? "Zimeshindikana: " + failed.join(", ") : "Nyimbo " + files.length + " zimepakiwa.");
+  say("songMsg", missed.length ? "Zimeshindikana: " + missed.join(", ") : "Nyimbo " + files.length + " zimepakiwa.");
   $("uploadBtn").disabled = false;
 });
 
@@ -281,20 +311,15 @@ function filterSongs() {
   $("songList").querySelectorAll("li").forEach((li) =>
     li.classList.toggle("hidden", !li.textContent.toLowerCase().includes(word)));
 }
-let blobUrl = null;
-
 async function play(li) {
   const url = li.dataset.url;
   $("audio").dataset.url = url;
   say("nowPlaying", li.textContent);
   $("player").classList.remove("hidden");
   $("songList").querySelectorAll("li").forEach((x) => x.classList.toggle("playing", x === li));
-
-  const cache = await caches.open("church-songs");
-  const saved = await cache.match(url);
+  const saved = await (await caches.open("church-songs")).match(url);
   const blob = saved ? await saved.blob() : null;
   if ($("audio").dataset.url !== url) return;
-
   if (blobUrl) URL.revokeObjectURL(blobUrl);
   blobUrl = blob ? URL.createObjectURL(blob) : null;
   $("audio").src = blobUrl || url;
@@ -309,17 +334,6 @@ $("songSearch").addEventListener("input", filterSongs);
 $("prevBtn").addEventListener("click", () => step(-1));
 $("nextBtn").addEventListener("click", () => step(1));
 $("audio").addEventListener("ended", () => step(1));
-
-// MENU
-document.querySelectorAll(".nav[data-page]").forEach((b) => b.addEventListener("click", () => openPage(b.dataset.page)));
-$("backBtn").addEventListener("click", () => openPage($("pageTitle").textContent));
-$("deptBtn").addEventListener("click", () => $("deptMenu").classList.toggle("hidden"));
-$("menuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
-document.querySelector(".content").addEventListener("click", () => $("sidebar").classList.remove("open"));
-$("logoutBtn").addEventListener("click", () => signOut(auth));
-$("lockOut").addEventListener("click", () => signOut(auth));
-
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 
 // PAKUA NYIMBO ZA OFFLINE
 async function markSaved() {
@@ -336,8 +350,7 @@ $("saveBtn").addEventListener("click", async () => {
   const cache = await caches.open("church-songs");
   if (navigator.storage?.persist) navigator.storage.persist();
   $("saveBtn").disabled = true;
-  let failed = 0;
-
+  let missed = 0;
   for (const [i, li] of items.entries()) {
     say("saveMsg", "Inapakua " + (i + 1) + " kati ya " + items.length + "...");
     try {
@@ -345,10 +358,20 @@ $("saveBtn").addEventListener("click", async () => {
       li.classList.add("saved");
     } catch (error) {
       console.error(error);
-      failed++;
+      missed++;
     }
   }
-
-  say("saveMsg", failed ? "Nyimbo " + failed + " zimeshindikana. Jaribu tena." : "Ziko tayari bila internet.");
+  say("saveMsg", missed ? "Nyimbo " + missed + " zimeshindikana. Jaribu tena." : "Ziko tayari bila internet.");
   $("saveBtn").disabled = false;
 });
+
+// MENU
+document.querySelectorAll(".nav[data-page]").forEach((b) => b.addEventListener("click", () => openPage(b.dataset.page)));
+$("backBtn").addEventListener("click", () => openPage($("pageTitle").textContent));
+$("deptBtn").addEventListener("click", () => $("deptMenu").classList.toggle("hidden"));
+$("menuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+document.querySelector(".content").addEventListener("click", () => $("sidebar").classList.remove("open"));
+$("logoutBtn").addEventListener("click", () => signOut(auth));
+$("lockOut").addEventListener("click", () => signOut(auth));
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
