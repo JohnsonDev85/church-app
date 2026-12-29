@@ -47,6 +47,7 @@
     <nav class="sidebar" id="sidebar">
       <h2 id="brand"></h2>
       <p id="userInfo"></p>
+            <p id="offlineStatus" style="color:#f5a800;font-size:13px;margin-bottom:14px"></p>
       <button class="nav active" data-page="Dashboard">Dashboard</button>
       <div data-role="admin">
         <button class="nav" id="deptBtn">Departments ▾</button>
@@ -91,13 +92,13 @@
       <section class="box hidden" id="playlistSection">
         <button class="link" id="backBtn">&larr; Rudi kwenye choirs</button>
         <h2 id="playlistName"></h2>
-                <button class="btn" id="saveBtn">Pakua kwa ajili ya offline</button>
+                
         <p id="saveMsg"></p>
         <input type="search" id="songSearch" placeholder="Tafuta wimbo">
         <ul id="songList"></ul>
       </section>
       <section class="box hidden" id="serviceSection">
-        <button class="btn" id="saveServiceBtn">Pakua kwa ajili ya offline</button>
+        
         <p id="serviceMsg"></p>
         <label><input type="checkbox" id="autoNext" checked style="width:auto"> Endelea na wimbo unaofuata</label>
         <ul id="serviceList"></ul>
