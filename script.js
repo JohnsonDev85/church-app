@@ -293,7 +293,7 @@ async function enter(user) {
 function startData(me) {
   document.querySelectorAll("[data-role]").forEach((el) => el.classList.toggle("hidden", el.dataset.role !== me.role));
   openPage("Dashboard");
-  const redraw = () => { drawChoirs(); drawSongs(); drawService(); };
+  const redraw = () => { drawChoirs(); drawSongs(); drawService(); syncSongs(); };
   listen("choirs", (list) => {
     choirs = list.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name));
     redraw();
@@ -370,37 +370,44 @@ $("addUserBtn").onclick = async () => {
   await signOut(creatorAuth);
 };
 
-// OFFLINE
-async function markSaved(listId) {
+// OFFLINE: nyimbo zinajipakua zenyewe
+async function markSaved() {
   const cache = await caches.open("church-songs");
-  for (const li of $(listId).querySelectorAll("li")) {
+  for (const li of document.querySelectorAll("#songList li, #serviceList li")) {
     li.classList.toggle("saved", !!(await cache.match(li.dataset.url)));
   }
 }
-function offline(listId, btnId, msgId) {
-  new MutationObserver(() => markSaved(listId)).observe($(listId), { childList: true });
-  $(btnId).onclick = async () => {
-    const items = [...$(listId).querySelectorAll("li")];
-    const cache = await caches.open("church-songs");
-    navigator.storage?.persist?.();
-    $(btnId).disabled = true;
-    let missed = 0;
-    for (const [i, li] of items.entries()) {
-      say(msgId, "Inapakua " + (i + 1) + " kati ya " + items.length + "...");
-      try {
-        if (!(await cache.match(li.dataset.url))) await cache.add(li.dataset.url);
-      } catch (error) {
-        missed++;
-      }
-    }
-    say(msgId, missed ? "Nyimbo " + missed + " zimeshindikana." : "Ziko tayari bila internet.");
-    $(btnId).disabled = false;
-    markSaved(listId);
-  };
-}
-offline("songList", "saveBtn", "saveMsg");
-offline("serviceList", "saveServiceBtn", "serviceMsg");
+new MutationObserver(markSaved).observe($("songList"), { childList: true });
+new MutationObserver(markSaved).observe($("serviceList"), { childList: true });
 
+let syncing = false, syncAgain = false;
+async function syncSongs() {
+  if (!canEdit() || !songs.length) return;
+  if (syncing) return syncAgain = true;
+  syncing = true;
+  navigator.storage?.persist?.();
+  const cache = await caches.open("church-songs");
+  const list = [...songs];
+  let missed = 0;
+  for (const [i, song] of list.entries()) {
+    if (await cache.match(song.url)) continue;
+    say("offlineStatus", "Inapakua wimbo " + (i + 1) + " kati ya " + list.length + "...");
+    try {
+      await cache.add(song.url);
+    } catch (error) {
+      console.error(error);
+      missed++;
+    }
+  }
+  say("offlineStatus", missed ? "Nyimbo " + missed + " bado hazijapakuliwa" : "✓ Nyimbo zote ziko tayari offline");
+  markSaved();
+  syncing = false;
+  if (syncAgain) {
+    syncAgain = false;
+    syncSongs();
+  }
+}
+window.addEventListener("online", syncSongs);
 // MENU
 document.querySelectorAll(".nav[data-page]").forEach((b) => b.onclick = () => openPage(b.dataset.page));
 $("backBtn").onclick = () => openPage($("pageTitle").textContent);
