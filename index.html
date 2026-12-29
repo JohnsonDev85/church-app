@@ -66,11 +66,23 @@
 
     <main class="content">
       <h1 id="heading">Dashboard</h1>
-      <section id="dashSection">
-        <img class="slide on" src="slide1.jpg" alt="Zaburi 150:6">
-        <img class="slide" src="slide2.jpg" alt="1 Wakorintho 10:31">
-        <img class="slide" src="slide3.jpg" alt="Kutoka 31:3">
-        <img class="slide" src="slide4.jpg" alt="Wakolosai 3:23">
+            <section id="dashSection">
+        <picture class="slide on">
+          <source media="(orientation: landscape)" srcset="slide1-wide.jpg">
+          <img src="slide1.jpg" alt="Zaburi 150:6">
+        </picture>
+        <picture class="slide">
+          <source media="(orientation: landscape)" srcset="slide2-wide.jpg">
+          <img src="slide2.jpg" alt="1 Wakorintho 10:31">
+        </picture>
+        <picture class="slide">
+          <source media="(orientation: landscape)" srcset="slide3-wide.jpg">
+          <img src="slide3.jpg" alt="Kutoka 31:3">
+        </picture>
+        <picture class="slide">
+          <source media="(orientation: landscape)" srcset="slide4-wide.jpg">
+          <img src="slide4.jpg" alt="Wakolosai 3:23">
+        </picture>
       </section>
       <section class="box hidden" id="choirSection">
         <ul id="choirList"></ul>
