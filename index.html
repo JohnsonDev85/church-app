@@ -6,16 +6,17 @@
   <title>Church App</title>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-    <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#141414">
 </head>
 <body>
-    <div id="splash">
+  <div id="splash">
     <img src="logo.png" alt="Church App">
     <p>The system is designed &amp; built by</p>
-    <strong>JohTech Co.ltd</strong>
-    <span>+255774633472</span>
+    <strong>JohTech</strong>
+    <span>+255774633572</span>
   </div>
+
   <div class="login-wrap" id="loginBox">
     <main class="card">
       <img class="logo" src="logo.png" alt="Church App">
@@ -44,10 +45,11 @@
       <button id="menuBtn">&#9776;</button>
       <strong id="pageTitle">Dashboard</strong>
     </header>
+
     <nav class="sidebar" id="sidebar">
       <h2 id="brand"></h2>
       <p id="userInfo"></p>
-            <p id="offlineStatus" style="color:#f5a800;font-size:13px;margin-bottom:14px"></p>
+      <p id="offlineStatus" style="color:#f5a800;font-size:13px;margin-bottom:14px"></p>
       <button class="nav active" data-page="Dashboard">Dashboard</button>
       <div data-role="admin">
         <button class="nav" id="deptBtn">Departments ▾</button>
@@ -56,7 +58,7 @@
         </div>
         <button class="nav" data-page="Users">Users</button>
       </div>
-            <button class="nav" data-page="Ibada">Ibada</button>
+      <button class="nav" data-page="Ibada">Ibada</button>
       <div data-role="music">
         <button class="nav" data-page="Choirs">Choirs</button>
         <button class="nav" data-page="Sajili Kwaya">Sajili Kwaya</button>
@@ -67,7 +69,8 @@
 
     <main class="content">
       <h1 id="heading">Dashboard</h1>
-            <section id="dashSection">
+
+      <section id="dashSection">
         <picture class="slide on">
           <source media="(orientation: landscape)" srcset="slide1-wide.jpg">
           <img src="slide1.jpg" alt="Zaburi 150:6">
@@ -85,6 +88,7 @@
           <img src="slide4.jpg" alt="Wakolosai 3:23">
         </picture>
       </section>
+
       <section class="box hidden" id="choirSection">
         <ul id="choirList"></ul>
       </section>
@@ -92,17 +96,16 @@
       <section class="box hidden" id="playlistSection">
         <button class="link" id="backBtn">&larr; Rudi kwenye choirs</button>
         <h2 id="playlistName"></h2>
-                
         <p id="saveMsg"></p>
         <input type="search" id="songSearch" placeholder="Tafuta wimbo">
         <ul id="songList"></ul>
       </section>
+
       <section class="box hidden" id="serviceSection">
-        
-        <p id="serviceMsg"></p>
         <label><input type="checkbox" id="autoNext" checked style="width:auto"> Endelea na wimbo unaofuata</label>
         <ul id="serviceList"></ul>
       </section>
+
       <section class="box hidden" id="registerSection">
         <input type="text" id="choirName" placeholder="Jina la kwaya">
         <button class="btn" id="addChoirBtn">Sajili kwaya</button>
@@ -135,7 +138,8 @@
       </div>
     </div>
   </div>
+
   <script type="module" src="script.js"></script>
-    <script src="slides.js"></script>
+  <script src="slides.js"></script>
 </body>
 </html>
