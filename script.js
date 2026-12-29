@@ -348,7 +348,7 @@ $("uploadBtn").onclick = async () => {
     say("songMsg", "Inapakia " + (i + 1) + " kati ya " + files.length + "...");
     const title = file.name.replace(/\.[^/.]+$/, "");
     try {
-      if (file.size > 20 * 1024 * 1024) throw new Error("Kubwa kuliko MB 20");
+           if (file.size > 30 * 1024 * 1024) throw new Error("Kubwa kuliko MB 30");
       const path = churchId + "/" + choirId + "/" + Date.now() + "." + file.name.split(".").pop().toLowerCase();
       const { error } = await supabase.storage.from("songs").upload(path, file, { contentType: file.type });
       if (error) throw error;
