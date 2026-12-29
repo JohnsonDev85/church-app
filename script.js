@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, deleteUser, setPersistence, inMemoryPersistence }
   from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, collection, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, writeBatch }
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager,doc, getDoc, getDocFromCache, setDoc, collection, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, writeBatch }
   from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -95,7 +95,7 @@ function step(direction) {
 }
 $("prevBtn").onclick = () => step(-1);
 $("nextBtn").onclick = () => step(1);
-audio.onended = () => $("autoNext").checked && step(1);
+
 audio.ontimeupdate = () => {
   if (!current || Date.now() - lastSaved < 3000) return;
   lastSaved = Date.now();
@@ -224,7 +224,7 @@ $("loginBtn").onclick = async () => {
   const username = $("email").value.trim(), password = $("password").value, name = $("churchName").value.trim();
   if (!userKey(username) || !password || (registerMode && !name)) return say("message", "Jaza sehemu zote.");
   $("loginBtn").disabled = true;
-  say("message", "");
+    say("message", "Login...");
   try {
     if (registerMode) await register(name, username, password);
     else await signInWithEmailAndPassword(auth, toEmail(username), password);
@@ -261,17 +261,20 @@ onAuthStateChanged(auth, (user) => {
   if (!user) return show("loginBox");
   if (!registering) enter(user);
 });
+// Soma kwanza kwenye simu; ikikosekana, nenda mtandaoni
+const fastDoc = (ref) => getDocFromCache(ref).catch(() => getDoc(ref));
 async function enter(user) {
   try {
-    const link = await getDoc(doc(db, "userChurches", user.uid));
+    const link = await fastDoc(doc(db, "userChurches", user.uid));
     if (!link.exists()) {
       say("message", "Akaunti hii haijasajiliwa.");
       return signOut(auth);
     }
     churchId = link.data().churchId;
     if (playingChurch && playingChurch !== churchId) resetPlayer();
-    const me = (await getDoc(doc(col("users"), user.uid))).data();
+    const me = (await fastDoc(doc(col("users"), user.uid))).data();
     $("password").value = "";
+    say("message", "");
     stopChurch = onSnapshot(doc(db, "churches", churchId), (snap) => {
       const church = snap.data();
       say("lockName", church.name);
