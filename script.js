@@ -20,6 +20,16 @@ const creatorAuth = getAuth(initializeApp(firebaseConfig, "creator"));
 const supabase = createClient("https://palijbpajunqctnbzxkr.supabase.co",
   "sb_publishable_BtWQ6fefNoytmC-gTeFCYQ_uJnUXXhE", { auth: { persistSession: false } });
 
+// Wimbo ukicheza, zuia refresh
+window.addEventListener("keydown", (e) => {
+  const refresh = e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r");
+  if (refresh && !audio.paused) e.preventDefault();
+});
+window.addEventListener("beforeunload", (e) => {
+  if (audio.paused) return;
+  e.preventDefault();
+  e.returnValue = "";
+});
 const $ = (id) => document.getElementById(id);
 const say = (id, text) => $(id).textContent = text;
 const col = (name) => collection(db, "churches", churchId, name);
