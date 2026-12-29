@@ -90,4 +90,5 @@ li { padding: 12px 4px; border-bottom: 1px solid var(--line); font-weight: 500; 
 .slide.on img { transform: scale(1.05); }
 #offlineStatus { display: none; }
 #songList li.saved::after, #serviceList li.saved::after { content: none; }
-#splash { animation-delay: 1.2s; }
+#splash { animation-delay: 2.5s; }
+body { overscroll-behavior-y: contain; }
