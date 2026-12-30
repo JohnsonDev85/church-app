@@ -1,9 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, collection, doc, addDoc, updateDoc, onSnapshot, query, where, serverTimestamp }
+import { initializeFirestore, persistentLocalCache, collection, doc, getDocs, addDoc, updateDoc, onSnapshot, query, where, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-// Jina "singer" linazuia kuingiliana na login ya kiongozi
 const app = initializeApp({
   apiKey: "AIzaSyClN3pWg3SgTprqPa85iNctP0uivu_N1_8",
   authDomain: "church-app-e2aca.firebaseapp.com",
@@ -13,13 +12,25 @@ const app = initializeApp({
 const auth = getAuth(app);
 const db = initializeFirestore(app, { localCache: persistentLocalCache() });
 const $ = (id) => document.getElementById(id);
-const churchId = new URLSearchParams(location.search).get("k") || localStorage.getItem("singerChurch");
+let churchId = localStorage.getItem("singerChurch");
 const col = (name) => collection(db, "churches", churchId, name);
 const words = { pending: "⏳ Linasubiri", yes: "✅ Limekubaliwa", no: "❌ Limekataliwa" };
-let me = null, stopMine = null;
+let me = null, stopSingers = null, stopMine = null;
 
+async function loadChurches() {
+  $("info").textContent = "Chagua kanisa lako.";
+  $("churchBox").classList.remove("hidden");
+  const list = await getDocs(collection(db, "churchDirectory"));
+  $("church").innerHTML = "";
+  $("church").add(new Option("Chagua kanisa", ""));
+  list.docs.sort((a, b) => a.data().name.localeCompare(b.data().name))
+    .forEach((d) => $("church").add(new Option(d.data().name, d.id)));
+}
 function start(uid) {
-  onSnapshot(col("singers"), (list) => {
+  if (stopSingers) stopSingers();
+  if (stopMine) stopMine();
+  stopMine = null;
+  stopSingers = onSnapshot(col("singers"), (list) => {
     const found = list.docs.find((d) => d.data().uid === uid);
     me = found ? { id: found.id, name: found.data().name, uid } : null;
     $("pickBox").classList.toggle("hidden", !!me);
@@ -31,7 +42,6 @@ function start(uid) {
     if (me && !stopMine) showMine(uid);
   }, () => $("info").textContent = "Haipatikani kwa sasa. Wasiliana na kiongozi.");
 }
-
 function showMine(uid) {
   stopMine = onSnapshot(query(col("requests"), where("uid", "==", uid)), { includeMetadataChanges: true }, (list) => {
     $("mine").innerHTML = "";
@@ -44,7 +54,11 @@ function showMine(uid) {
     });
   });
 }
-
+$("church").onchange = () => {
+  if (!$("church").value) return;
+  churchId = $("church").value;
+  start(auth.currentUser.uid);
+};
 $("pickBtn").onclick = () => {
   if (!$("pick").value) return;
   updateDoc(doc(col("singers"), $("pick").value), { uid: auth.currentUser.uid })
@@ -59,14 +73,15 @@ $("sendBtn").onclick = () => {
   }).catch((e) => alert("Imeshindikana: " + e.code));
   $("reason").value = "";
 };
-$("leader").onclick = () => {
+$("change").onclick = () => {
   localStorage.removeItem("singerChurch");
-  location.href = "index.html";
+  location.reload();
 };
+$("leader").onclick = () => location.href = "index.html";
 
-if (!churchId) $("info").textContent = "Fungua link uliyotumiwa na kiongozi.";
-else onAuthStateChanged(auth, (user) => {
-  if (user) start(user.uid);
-  else signInAnonymously(auth).catch(() => $("info").textContent = "Washa internet mara ya kwanza.");
+onAuthStateChanged(auth, (user) => {
+  if (!user) return signInAnonymously(auth).catch(() => $("info").textContent = "Washa internet mara ya kwanza.");
+  if (churchId) start(user.uid);
+  else loadChurches().catch(() => $("info").textContent = "Washa internet kisha jaribu tena.");
 });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
