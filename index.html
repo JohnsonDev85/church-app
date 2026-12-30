@@ -2,7 +2,7 @@
 <html lang="sw">
 <head>
   <meta charset="UTF-8">
-    <script>const k = localStorage.getItem("singerChurch"); if (k) location.replace("ruhusa.html?k=" + k);</script>
+   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Church App</title>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -11,14 +11,21 @@
   <meta name="theme-color" content="#141414">
 </head>
 <body>
-  <div id="splash">
-    <img src="logo.png" alt="Church App">
-    <p>The system is designed &amp; built by</p>
-    <strong>JohTech</strong>
-    <span>+255774633572</span>
-  </div>
+  
 
   <div class="login-wrap" id="loginBox">
+        <div id="welcome">
+      <div class="hero">
+        <img src="logo.png" alt="">
+        <h1>Welcome to <b>Church App</b></h1>
+        <p> Ministry activities, Choir songs, Service playlists and rehearsal permissions in one place, even without internet.</p>
+        <h2>How do you want to use Church App?</h2>
+        <button class="choice" id="asLeader">Church Leader</button>
+        <button class="choice" id="asSinger">Praise &amp; Worship</button>
+        <button class="choice ghost" id="asNew">Register New Church</button>
+      </div>
+      <footer>The system is designed &amp; built by <strong>JohTech</strong><br>+255774633572</footer>
+    </div>
     <main class="card">
       <img class="logo" src="logo.png" alt="Church App">
       <p class="sub" id="formTitle">Login into your account</p>
@@ -28,6 +35,7 @@
       <button class="btn" id="loginBtn">Login</button>
       <button class="link" id="switchBtn">Sajili kanisa jipya</button>
       <p id="message"></p>
+      <button class="link" id="homeBtn">&larr; Back</button>
     </main>
   </div>
 
@@ -153,5 +161,6 @@
   <script type="module" src="script.js"></script>
     <script type="module" src="ruhusa.js"></script>
   <script src="slides.js"></script>
+  <script src="welcome.js"></script>
 </body>
 </html>
