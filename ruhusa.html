@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ruhusa</title>
+  <title>Praise &amp; Worship</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
   <main class="singer">
-    <h1>Ruhusa ya zoezi</h1>
+    <h1>Praise &amp; Worship</h1>
     <p id="info">Inafungua...</p>
-
+    <section class="box hidden" id="churchBox"><select id="church"></select></section>
     <section class="box hidden" id="pickBox">
       <select id="pick"></select>
       <button class="btn" id="pickBtn">Hili ni jina langu</button>
     </section>
-
     <div class="hidden" id="formBox">
       <section class="box">
         <select id="day">
@@ -29,7 +28,8 @@
       </section>
       <section class="box"><h2>Maombi yangu</h2><ul id="mine"></ul></section>
     </div>
-    <button class="link" id="leader">Mimi ni kiongozi</button>
+    <button class="link" id="change">Badili kanisa</button>
+    <button class="link" id="leader">Rudi mwanzo</button>
   </main>
   <script type="module" src="singer.js"></script>
 </body>
