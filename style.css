@@ -126,3 +126,134 @@ body { overscroll-behavior-y: contain; }
 #singerList span, #requestList span { flex: 1 1 100%; }
 .ok, .del { background: none; border: 0; font-weight: 600; color: var(--green); }
 .del { color: #b3261e; }
+/* === SINGER / RUHUSA SMART UI === */
+.singer {
+  min-height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+.singer > h1 {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  color: var(--black);
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+#info {
+  text-align: center;
+  color: var(--grey);
+  font-size: 14px;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.singer .box {
+  max-width: none;
+  margin: 0 0 14px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--gold);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(20, 20, 20, 0.05);
+}
+
+.singer .box h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--grey);
+  margin-bottom: 14px;
+}
+
+.singer select,
+.singer input[type="text"] {
+  margin-bottom: 12px;
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fcfbf7;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.singer select:focus,
+.singer input[type="text"]:focus {
+  background: #fff;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(245, 168, 0, 0.18);
+  outline: none;
+}
+
+.singer .btn {
+  padding: 13px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.singer .btn:hover {
+  filter: brightness(0.97);
+}
+
+.singer .btn:active {
+  transform: scale(0.99);
+}
+
+#formBox .box + .box {
+  border-top-color: var(--green);
+}
+
+#mine {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#mine li {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  border-radius: 10px;
+  background: #fcfbf7;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.singer > .link {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+  color: var(--black);
+}
+
+.singer > .link:hover {
+  background: #fff;
+}
+
+#leader.link {
+  color: var(--green);
+}
+
+@media (max-width: 480px) {
+  .singer {
+    padding: 18px 12px 32px;
+  }
+  .singer .box {
+    padding: 16px;
+    border-radius: 14px;
+  }
+}
