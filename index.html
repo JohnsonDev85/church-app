@@ -2,7 +2,6 @@
 <html lang="sw">
 <head>
   <meta charset="UTF-8">
-   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Church App</title>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -11,14 +10,12 @@
   <meta name="theme-color" content="#141414">
 </head>
 <body>
-  
-
   <div class="login-wrap" id="loginBox">
-        <div id="welcome">
+    <div id="welcome">
       <div class="hero">
         <img src="logo.png" alt="">
         <h1>Welcome to <b>Church App</b></h1>
-        <p> Ministry activities, Choir songs, Service playlists and rehearsal permissions in one place, even without internet.</p>
+        <p> Ministry activities, Choir songs, Service playlists and Rehearsal permissions in one place, even without internet.</p>
         <h2>How do you want to use Church App?</h2>
         <button class="choice" id="asLeader">Church Leader</button>
         <button class="choice" id="asSinger">Praise &amp; Worship</button>
@@ -35,7 +32,7 @@
       <button class="btn" id="loginBtn">Login</button>
       <button class="link" id="switchBtn">Sajili kanisa jipya</button>
       <p id="message"></p>
-      <button class="link" id="homeBtn">&larr; Back</button>
+      <button class="link" id="homeBtn">&larr; Rudi mwanzo</button>
     </main>
   </div>
 
@@ -50,21 +47,15 @@
   </div>
 
   <div class="hidden" id="appBox">
-    <header class="topbar">
-      <button id="menuBtn">&#9776;</button>
-      <strong id="pageTitle">Dashboard</strong>
-    </header>
-
+    <header class="topbar"><button id="menuBtn">&#9776;</button><strong id="pageTitle">Dashboard</strong></header>
     <nav class="sidebar" id="sidebar">
       <h2 id="brand"></h2>
       <p id="userInfo"></p>
-      <p id="offlineStatus" style="color:#f5a800;font-size:13px;margin-bottom:14px"></p>
+      <p id="offlineStatus"></p>
       <button class="nav active" data-page="Dashboard">Dashboard</button>
       <div data-role="admin">
         <button class="nav" id="deptBtn">Departments ▾</button>
-        <div class="submenu hidden" id="deptMenu">
-          <button class="nav" data-page="Sifa na Muziki">Sifa na Muziki</button>
-        </div>
+        <div class="submenu hidden" id="deptMenu"><button class="nav" data-page="Sifa na Muziki">Sifa na Muziki</button></div>
         <button class="nav" data-page="Users">Users</button>
       </div>
       <button class="nav" data-page="Ibada">Ibada</button>
@@ -72,7 +63,7 @@
         <button class="nav" data-page="Choirs">Choirs</button>
         <button class="nav" data-page="Sajili Kwaya">Sajili Kwaya</button>
         <button class="nav" data-page="Upload">Upload</button>
-                <button class="nav" data-page="Waimbaji">Waimbaji</button>
+        <button class="nav" data-page="Waimbaji">Waimbaji</button>
         <button class="nav" data-page="Ruhusa">Ruhusa</button>
       </div>
       <button class="nav" id="logoutBtn">Logout</button>
@@ -80,30 +71,13 @@
 
     <main class="content">
       <h1 id="heading">Dashboard</h1>
-
       <section id="dashSection">
-        <picture class="slide on">
-          <source media="(orientation: landscape)" srcset="slide1-wide.jpg">
-          <img src="slide1.jpg" alt="Zaburi 150:6">
-        </picture>
-        <picture class="slide">
-          <source media="(orientation: landscape)" srcset="slide2-wide.jpg">
-          <img src="slide2.jpg" alt="1 Wakorintho 10:31">
-        </picture>
-        <picture class="slide">
-          <source media="(orientation: landscape)" srcset="slide3-wide.jpg">
-          <img src="slide3.jpg" alt="Kutoka 31:3">
-        </picture>
-        <picture class="slide">
-          <source media="(orientation: landscape)" srcset="slide4-wide.jpg">
-          <img src="slide4.jpg" alt="Wakolosai 3:23">
-        </picture>
+        <picture class="slide on"><source media="(orientation: landscape)" srcset="slide1-wide.jpg"><img src="slide1.jpg" alt=""></picture>
+        <picture class="slide"><source media="(orientation: landscape)" srcset="slide2-wide.jpg"><img src="slide2.jpg" alt=""></picture>
+        <picture class="slide"><source media="(orientation: landscape)" srcset="slide3-wide.jpg"><img src="slide3.jpg" alt=""></picture>
+        <picture class="slide"><source media="(orientation: landscape)" srcset="slide4-wide.jpg"><img src="slide4.jpg" alt=""></picture>
       </section>
-
-      <section class="box hidden" id="choirSection">
-        <ul id="choirList"></ul>
-      </section>
-
+      <section class="box hidden" id="choirSection"><ul id="choirList"></ul></section>
       <section class="box hidden" id="playlistSection">
         <button class="link" id="backBtn">&larr; Rudi kwenye choirs</button>
         <h2 id="playlistName"></h2>
@@ -111,18 +85,12 @@
         <input type="search" id="songSearch" placeholder="Tafuta wimbo">
         <ul id="songList"></ul>
       </section>
-
-      <section class="box hidden" id="serviceSection">
-      
-        <ul id="serviceList"></ul>
-      </section>
-
+      <section class="box hidden" id="serviceSection"><ul id="serviceList"></ul></section>
       <section class="box hidden" id="registerSection">
         <input type="text" id="choirName" placeholder="Jina la kwaya">
         <button class="btn" id="addChoirBtn">Sajili kwaya</button>
         <p id="choirMsg"></p>
       </section>
-
       <section class="box hidden" id="uploadSection">
         <select id="songChoir"></select>
         <input type="file" id="songFile" accept="audio/*" multiple>
@@ -130,14 +98,11 @@
         <p id="songMsg"></p>
       </section>
       <section class="box hidden" id="singerSection">
-        <button class="btn" id="shareBtn">Tuma link kwa waimbaji</button>
         <input type="text" id="singerName" placeholder="Jina la muimbaji">
         <button class="btn" id="addSingerBtn">Sajili muimbaji</button>
         <ul id="singerList"></ul>
       </section>
-      <section class="box hidden" id="requestSection">
-        <ul id="requestList"></ul>
-      </section>
+      <section class="box hidden" id="requestSection"><ul id="requestList"></ul></section>
       <section class="box hidden" id="userSection">
         <h2>Akaunti ya idara</h2>
         <input type="text" id="newUsername" placeholder="Username ya idara">
@@ -157,9 +122,8 @@
       </div>
     </div>
   </div>
-
   <script type="module" src="script.js"></script>
-    <script type="module" src="ruhusa.js"></script>
+  <script type="module" src="ruhusa.js"></script>
   <script src="slides.js"></script>
   <script src="welcome.js"></script>
 </body>
