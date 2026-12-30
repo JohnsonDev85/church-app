@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ruhusa</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <main class="singer">
+    <h1>Ruhusa ya zoezi</h1>
+    <p id="info">Inafungua...</p>
+
+    <section class="box hidden" id="pickBox">
+      <select id="pick"></select>
+      <button class="btn" id="pickBtn">Hili ni jina langu</button>
+    </section>
+
+    <div class="hidden" id="formBox">
+      <section class="box">
+        <select id="day">
+          <option>Jumatatu</option><option>Jumanne</option><option>Jumatano</option><option>Alhamisi</option>
+          <option>Ijumaa</option><option>Jumamosi</option><option>Jumapili</option>
+        </select>
+        <select id="type"><option>Sitakuja</option><option>Nitachelewa</option></select>
+        <input type="text" id="reason" placeholder="Sababu">
+        <button class="btn" id="sendBtn">Tuma</button>
+      </section>
+      <section class="box"><h2>Maombi yangu</h2><ul id="mine"></ul></section>
+    </div>
+    <button class="link" id="leader">Mimi ni kiongozi</button>
+  </main>
+  <script type="module" src="singer.js"></script>
+</body>
+</html>
