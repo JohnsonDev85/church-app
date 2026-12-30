@@ -92,3 +92,8 @@ li { padding: 12px 4px; border-bottom: 1px solid var(--line); font-weight: 500; 
 #songList li.saved::after, #serviceList li.saved::after { content: none; }
 #splash { animation-delay: 2.5s; }
 body { overscroll-behavior-y: contain; }
+.singer { max-width: 520px; margin: 0 auto; padding: 20px 16px; }
+#singerList li, #requestList li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+#singerList span, #requestList span { flex: 1 1 100%; }
+.ok, .del { background: none; border: 0; font-weight: 600; color: var(--green); }
+.del { color: #b3261e; }
