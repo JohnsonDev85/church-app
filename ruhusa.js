@@ -1,6 +1,6 @@
 import { getApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, addDoc, updateDoc, deleteDoc, deleteField, onSnapshot }
+import { getFirestore, doc, getDoc, setDoc, collection, addDoc, updateDoc, deleteDoc, deleteField, onSnapshot }
   from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 const db = getFirestore(getApp());
@@ -24,11 +24,9 @@ function row(listId, text, buttons) {
   });
   $(listId).append(li);
 }
-
-function answer(r, status) {
+function answer(ref, status) {
   const comment = prompt("Maoni (si lazima):", "");
-  if (comment === null) return;
-  updateDoc(r.ref, { status, comment }).catch(failed);
+  if (comment !== null) updateDoc(ref, { status, comment }).catch(failed);
 }
 
 onAuthStateChanged(getAuth(getApp()), async (user) => {
@@ -38,12 +36,15 @@ onAuthStateChanged(getAuth(getApp()), async (user) => {
   $("singerSection").classList.add("hidden");
   $("requestSection").classList.add("hidden");
   if (!user) return;
-
   const link = await getDoc(doc(db, "userChurches", user.uid));
   if (!link.exists()) return;
   churchId = link.data().churchId;
   const me = await getDoc(doc(col("users"), user.uid));
   if (me.data()?.role !== "music") return;
+
+  // Kanisa lionekane kwenye dropdown ya waimbaji
+  const church = await getDoc(doc(db, "churches", churchId));
+  setDoc(doc(db, "churchDirectory", churchId), { name: church.data().name }).catch((e) => console.error(e));
 
   stops.push(onSnapshot(col("singers"), (list) => {
     $("singerList").innerHTML = "";
@@ -57,13 +58,12 @@ onAuthStateChanged(getAuth(getApp()), async (user) => {
 
   stops.push(onSnapshot(col("requests"), (list) => {
     $("requestList").innerHTML = "";
-    const time = (d) => d.data().createdAt || 0;
+    const time = (d) => d.data().createdAt?.toMillis() || 0;
     [...list.docs].sort((a, b) => time(b) - time(a)).forEach((d) => {
       const r = d.data();
-      const text = r.name + ": " + r.type + ", " + r.day + ". " + r.reason + " (" + words[r.status] + ")";
-      row("requestList", text, [
-        ["Kubali", "ok", () => answer(d, "yes")],
-        ["Kataa", "del", () => answer(d, "no")],
+      row("requestList", r.name + ": " + r.type + ", " + r.day + ". " + r.reason + " (" + words[r.status] + ")", [
+        ["Kubali", "ok", () => answer(d.ref, "yes")],
+        ["Kataa", "del", () => answer(d.ref, "no")],
         ["WhatsApp", "ok", () => window.open("https://wa.me/?text=" + encodeURIComponent(
           r.name + ", ombi lako la " + r.day + ": " + words[r.status] + ". " + (r.comment || "")))],
         ["Delete", "del", () => confirm("Delete ombi hili?") && deleteDoc(d.ref).catch(failed)]
@@ -77,14 +77,9 @@ document.querySelectorAll(".nav[data-page]").forEach((b) => b.addEventListener("
   $("singerSection").classList.toggle("hidden", b.dataset.page !== "Waimbaji");
   $("requestSection").classList.toggle("hidden", b.dataset.page !== "Ruhusa");
 }));
-
 $("addSingerBtn").onclick = () => {
   const name = $("singerName").value.trim();
   if (!name) return;
   addDoc(col("singers"), { name }).catch(failed);
   $("singerName").value = "";
-};
-$("shareBtn").onclick = () => {
-  const url = new URL("ruhusa.html?k=" + churchId, location.href).href;
-  window.open("https://wa.me/?text=" + encodeURIComponent("Omba ruhusa ya zoezi hapa: " + url));
 };
