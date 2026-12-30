@@ -1,7 +1,19 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDocs, addDoc, updateDoc, onSnapshot, query, where, serverTimestamp }
-  from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+import {
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  collection,
+  doc,
+  getDocs,
+  addDoc,
+  updateDoc,
+  onSnapshot,
+  query,
+  where,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyClN3pWg3SgTprqPa85iNctP0uivu_N1_8",
@@ -19,14 +31,28 @@ const db = initializeFirestore(app, {
 });
 
 const $ = (id) => document.getElementById(id);
-let churchId = localStorage.getItem("singerChurch");
-const col = (name) => collection(db, "churches", churchId, name);
 const words = { pending: "⏳ Linasubiri", yes: "✅ Limekubaliwa", no: "❌ Limekataliwa" };
-let me = null, stopSingers = null, stopMine = null;
+
+let churchId = localStorage.getItem("singerChurch");
+let savedSingerId = churchId ? localStorage.getItem("singerId_" + churchId) : null;
+let me = null;
+let stopSingers = null;
+let stopMine = null;
+
+const col = (name) => collection(db, "churches", churchId, name);
 
 function stopListeners() {
   if (stopSingers) { stopSingers(); stopSingers = null; }
   if (stopMine) { stopMine(); stopMine = null; }
+}
+
+function clearSingerSession() {
+  if (churchId) localStorage.removeItem("singerId_" + churchId);
+  localStorage.removeItem("singerChurch");
+  churchId = null;
+  savedSingerId = null;
+  me = null;
+  $("mine").innerHTML = "";
 }
 
 async function loadChurches() {
@@ -54,86 +80,136 @@ async function loadChurches() {
 function start(uid) {
   stopListeners();
   $("churchBox").classList.add("hidden");
+  savedSingerId = localStorage.getItem("singerId_" + churchId);
 
   stopSingers = onSnapshot(col("singers"), (list) => {
-    const found = list.docs.find((d) => d.data().uid === uid);
-    me = found ? { id: found.id, name: found.data().name, uid } : null;
+    const bySavedId = savedSingerId ? list.docs.find((d) => d.id === savedSingerId) : null;
+    const byUid = list.docs.find((d) => d.data().uid === uid);
+
+    // Kipaumbele ni singerId aliyehifadhiwa kwenye kifaa hiki kwa kanisa hili
+    const found = (bySavedId && (!bySavedId.data().uid || bySavedId.data().uid === uid))
+      ? bySavedId
+      : byUid;
+
+    me = found ? { id: found.id, name: found.data().name, uid: found.data().uid || uid } : null;
+
+    if (me) {
+      localStorage.setItem("singerChurch", churchId);
+      localStorage.setItem("singerId_" + churchId, me.id);
+    } else if (churchId) {
+      localStorage.removeItem("singerId_" + churchId);
+    }
 
     $("pickBox").classList.toggle("hidden", !!me);
     $("formBox").classList.toggle("hidden", !me);
     $("info").textContent = me ? "Karibu, " + me.name : "Chagua jina lako (mara moja tu).";
 
-    if (me) localStorage.setItem("singerChurch", churchId);
-
-    $("pick").innerHTML = "";
-    $("pick").add(new Option("Chagua jina lako", ""));
+    const pick = $("pick");
+    pick.innerHTML = "";
+    pick.add(new Option("Chagua jina lako", ""));
     list.docs
-      .filter((d) => !d.data().uid)
+      .filter((d) => !d.data().uid || d.data().uid === uid)
       .sort((a, b) => (a.data().name || "").localeCompare(b.data().name || ""))
-      .forEach((d) => $("pick").add(new Option(d.data().name, d.id)));
+      .forEach((d) => pick.add(new Option(d.data().name, d.id)));
 
-    if (me && !stopMine) showMine(uid);
+    if (me) {
+      showMine(uid, me.id);
+    } else {
+      if (stopMine) { stopMine(); stopMine = null; }
+      $("mine").innerHTML = "";
+    }
   }, (e) => {
     console.error("start:", e);
-    localStorage.removeItem("singerChurch");
-    churchId = null;
+    clearSingerSession();
     loadChurches();
   });
 }
 
-function showMine(uid) {
+function showMine(uid, singerId) {
   if (stopMine) stopMine();
+  const q = query(
+    col("requests"),
+    where("uid", "==", uid),
+    where("singerId", "==", singerId)
+  );
+
   stopMine = onSnapshot(
-    query(col("requests"), where("uid", "==", uid)),
+    q,
     { includeMetadataChanges: true },
     (list) => {
       $("mine").innerHTML = "";
-      list.docs.forEach((d) => {
+      const docs = list.docs
+        .filter((d) => d.data().singerId === singerId)
+        .sort((a, b) => (b.data().createdAt?.toMillis() || 0) - (a.data().createdAt?.toMillis() || 0));
+
+      docs.forEach((d) => {
         const r = d.data();
         const li = document.createElement("li");
         const statusText = d.metadata.hasPendingWrites ? "📵 Halijatumwa bado" : (words[r.status] || r.status);
-        li.textContent = r.day + ", " + r.type + ": " + r.reason + " | " + statusText + (r.comment ? " (" + r.comment + ")" : "");
+        li.textContent = `${r.day}, ${r.type}: ${r.reason} | ${statusText}${r.comment ? " (" + r.comment + ")" : ""}`;
         $("mine").append(li);
       });
+
+      if (!docs.length) {
+        const li = document.createElement("li");
+        li.textContent = "Huna maombi ya ruhusa bado.";
+        $("mine").append(li);
+      }
     },
     (e) => console.error("showMine:", e)
   );
 }
 
 $("church").onchange = () => {
-  if (!$("church").value) return;
-  churchId = $("church").value;
+  const val = $("church").value;
+  if (!val) return;
+  churchId = val;
+  savedSingerId = localStorage.getItem("singerId_" + churchId);
+  me = null;
   if (auth.currentUser) start(auth.currentUser.uid);
 };
 
-$("pickBtn").onclick = () => {
+$("pickBtn").onclick = async () => {
   const singerId = $("pick").value;
-  if (!singerId || !auth.currentUser) return;
-  updateDoc(doc(col("singers"), singerId), { uid: auth.currentUser.uid })
-    .catch((e) => alert("Imeshindikana: " + e.code));
+  const user = auth.currentUser;
+  if (!singerId || !user) return;
+
+  try {
+    const chosenDoc = doc(col("singers"), singerId);
+    await updateDoc(chosenDoc, { uid: user.uid });
+    localStorage.setItem("singerChurch", churchId);
+    localStorage.setItem("singerId_" + churchId, singerId);
+    start(user.uid);
+  } catch (e) {
+    alert("Imeshindikana: " + e.code);
+  }
 };
 
-$("sendBtn").onclick = () => {
+$("sendBtn").onclick = async () => {
   const reason = $("reason").value.trim();
-  if (!reason || !me || !auth.currentUser) return alert("Andika sababu.");
-  addDoc(col("requests"), {
-    singerId: me.id,
-    name: me.name,
-    uid: me.uid,
-    day: $("day").value,
-    type: $("type").value,
-    reason,
-    status: "pending",
-    comment: "",
-    createdAt: serverTimestamp()
-  }).catch((e) => alert("Imeshindikana: " + e.code));
-  $("reason").value = "";
+  const user = auth.currentUser;
+  if (!reason || !me || !user) return alert("Andika sababu.");
+
+  try {
+    await addDoc(col("requests"), {
+      singerId: me.id,
+      name: me.name,
+      uid: user.uid,
+      day: $("day").value,
+      type: $("type").value,
+      reason,
+      status: "pending",
+      comment: "",
+      createdAt: serverTimestamp()
+    });
+    $("reason").value = "";
+  } catch (e) {
+    alert("Imeshindikana: " + e.code);
+  }
 };
 
 $("change").onclick = () => {
-  localStorage.removeItem("singerChurch");
-  churchId = null;
-  me = null;
+  clearSingerSession();
   loadChurches();
 };
 
