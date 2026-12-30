@@ -315,6 +315,14 @@ function startData(me) {
     songs = list.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.title.localeCompare(b.title));
     redraw();
   });
+      // Wimbo uliofutwa uondoke pia kwenye player
+    if (!list.metadata.fromCache) {
+      queue = queue.filter((q) => songs.some((s) => s.url === q.url));
+      if (current && !songs.some((s) => s.url === current.url)) {
+        resetPlayer();
+        localStorage.removeItem("lastSong");
+      }
+    }
   listen("service", (list) => {
     serviceIds = list.docs.find((d) => d.id === "current")?.data().songs || [];
     drawService();
