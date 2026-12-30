@@ -1,6 +1,5 @@
 const welcome = document.getElementById("welcome");
 const registering = () => !document.getElementById("churchName").classList.contains("hidden");
-
 function openForm(register) {
   if (register !== registering()) document.getElementById("switchBtn").click();
   welcome.classList.add("hidden");
