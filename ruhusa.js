@@ -40,7 +40,8 @@ onAuthStateChanged(getAuth(getApp()), async (user) => {
   if (!link.exists()) return;
   churchId = link.data().churchId;
   const me = await getDoc(doc(col("users"), user.uid));
-  if (me.data()?.role !== "music") return;
+  const role = me.data()?.role;
+if (role !== "admin" && role !== "music") return;
 
   // Kanisa lionekane kwenye dropdown ya waimbaji
   const church = await getDoc(doc(db, "churches", churchId));
