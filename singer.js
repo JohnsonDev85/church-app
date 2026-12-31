@@ -70,7 +70,7 @@ async function loadChurches() {
     list.docs
       .sort((a, b) => (a.data().name || "").localeCompare(b.data().name || ""))
       .forEach((d) => sel.add(new Option(d.data().name || d.id, d.id)));
-    if (!list.size) $("info").textContent = "Hakuna kanisa lililoorodheshwa bado.";
+    if (!list.size) $("info").textContent = "Hakuna kanisa lililoorodheshwa.";
   } catch (e) {
     console.error("loadChurches:", e);
     $("info").textContent = "Imeshindwa kupakia makanisa. Jaribu tena.";
@@ -152,7 +152,7 @@ function showMine(uid, singerId) {
 
       if (!docs.length) {
         const li = document.createElement("li");
-        li.textContent = "Huna maombi ya ruhusa bado.";
+        li.textContent = "Huna maombi ya ruhusa.";
         $("mine").append(li);
       }
     },
