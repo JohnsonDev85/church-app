@@ -171,7 +171,7 @@ function drawChoirs() {
       if (confirm("Delete kwaya " + c.name + "?")) deleteDoc(ref).catch(failed);
     });
   });
-  if (!choirs.length) addItem("choirList", "Bado hakuna kwaya.");
+  if (!choirs.length) addItem("choirList", "Hakuna kwaya.");
   $("songChoir").value = selected;
 }
 function drawSongs() {
@@ -353,7 +353,7 @@ $("uploadBtn").onclick = async () => {
   $("uploadBtn").disabled = true;
   const missed = [];
   for (const [i, file] of files.entries()) {
-    say("songMsg", "Inapakia " + (i + 1) + " kati ya " + files.length + "...");
+    say("songMsg", "Uploading " + (i + 1) + " kati ya " + files.length + "...");
     const title = file.name.replace(/\.[^/.]+$/, "");
     try {
            if (file.size > 30 * 1024 * 1024) throw new Error("Kubwa kuliko MB 30");
@@ -383,7 +383,7 @@ $("addUserBtn").onclick = async () => {
     batch.set(doc(db, "userChurches", created.uid), { churchId });
     await batch.commit();
     $("newUsername").value = $("newPassword").value = "";
-    say("userMsg", "Akaunti imetengenezwa.");
+    say("userMsg", "Account Created!.");
   } catch (error) {
     if (created) await deleteUser(created);
     say("userMsg", error.code === "auth/email-already-in-use" ? "Username imeshatumika." : "Imeshindikana: " + error.code);
