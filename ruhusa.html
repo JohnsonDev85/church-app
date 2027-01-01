@@ -3,32 +3,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1f1808">
   <title>Praise &amp; Worship</title>
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.json">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font: 15px/1.5 "Figtree", system-ui, sans-serif; background: #f6f3ea; color: #171309; }
+    .hidden { display: none !important; }
+    header { background: radial-gradient(circle at 80% 0, #4a3810, #1f1808 70%); color: #fbf5e9; padding: 22px 20px 56px; }
+    .top, main { max-width: 480px; margin: 0 auto; }
+    .nav { display: flex; justify-content: space-between; margin-bottom: 22px; }
+    .nav button { background: none; border: 0; color: #f0d07c; font: 600 13px "Figtree", sans-serif; }
+    header small { color: #f0d07c; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; font-size: 11px; }
+    h1 { font-size: 27px; font-weight: 800; line-height: 1.2; margin-top: 4px; }
+    main { margin-top: -34px; padding: 0 16px 40px; }
+    .card { background: #fff; border-radius: 18px; padding: 20px; margin-bottom: 16px; box-shadow: 0 8px 28px rgba(31,24,8,.08); animation: up .45s ease both; }
+    .label { display: block; font-size: 12px; font-weight: 700; color: #7a7262; margin-bottom: 8px; }
+    .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+    .chips.two { grid-template-columns: 1fr 1fr; }
+    .chips input { position: absolute; opacity: 0; }
+    .chips span { display: block; text-align: center; padding: 11px 4px; border: 1.5px solid #e8e2d3; border-radius: 12px; font-weight: 600; cursor: pointer; transition: .18s; }
+    .chips input:checked + span { background: #1f1808; border-color: #1f1808; color: #f5c451; }
+    .chips input:focus-visible + span { outline: 2px solid #f5a800; }
+    textarea, select { width: 100%; font: inherit; padding: 13px 14px; border: 1.5px solid #e8e2d3; border-radius: 12px; background: #fff; margin-bottom: 14px; }
+    textarea { min-height: 90px; resize: vertical; }
+    textarea:focus, select:focus { outline: 0; border-color: #f5a800; }
+    .primary { width: 100%; padding: 15px; border: 0; border-radius: 13px; background: #f5a800; color: #171309; font: 700 15px "Figtree", sans-serif; }
+    .primary:active { transform: scale(.98); }
+    h2 { font-size: 15px; margin: 6px 4px 12px; }
+    ul { list-style: none; }
+    li { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 4px 16px rgba(31,24,8,.06); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; }
+    .badge { font-size: 11px; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+    .pending { background: #fff1cc; color: #7a5500; }
+    .yes { background: #dcf3e7; color: #14603f; }
+    .no { background: #fde3e1; color: #9c1f17; }
+    .offline { background: #ececec; color: #555; }
+    li p { color: #6b6456; margin-top: 4px; }
+    li em { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f0ecdf; font-style: normal; font-size: 13px; }
+    .empty { text-align: center; color: #8a8373; padding: 18px; }
+    #loading { text-align: center; padding: 38px 20px; }
+    .ring { position: relative; width: 92px; height: 92px; margin: 0 auto 16px; }
+    .ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid #f3e8c6; border-top-color: #f5a800; animation: spin 1s linear infinite; }
+    .ring img { position: absolute; inset: 12px; width: 68px; height: 68px; border-radius: 50%; object-fit: cover; }
+    #toast { position: fixed; left: 16px; right: 16px; bottom: 20px; max-width: 448px; margin: auto; padding: 14px; border-radius: 12px; background: #1f1808; color: #fff; text-align: center; font-weight: 600; opacity: 0; transform: translateY(16px); transition: .3s; pointer-events: none; }
+    #toast.on { opacity: 1; transform: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  </style>
 </head>
 <body>
-  <main class="singer">
-    <h1>Praise &amp; Worship</h1>
-    <p id="info">Inafungua...</p>
-    <section class="box hidden" id="churchBox"><select id="church"></select></section>
-    <section class="box hidden" id="pickBox">
-      <select id="pick"></select>
-    </section>
-    <div class="hidden" id="formBox">
-      <section class="box">
-        <select id="day">
-          <option>Jumatatu</option><option>Jumanne</option><option>Jumatano</option><option>Alhamisi</option>
-          <option>Ijumaa</option><option>Jumamosi</option><option>Jumapili</option>
-        </select>
-        <select id="type"><option>Sitakuja</option><option>Nitachelewa</option></select>
-        <input type="text" id="reason" placeholder="Sababu">
-        <button class="btn" id="sendBtn">Tuma</button>
-      </section>
-      <section class="box"><h2>Recent Requests</h2><ul id="mine"></ul></section>
+  <header>
+    <div class="top">
+      <div class="nav">
+        <button id="leader">&larr; Mwanzo</button>
+        <button id="change">Badili kanisa</button>
+      </div>
+      <small>Praise &amp; Worship</small>
+      <h1 id="info">Karibu</h1>
     </div>
-    <button class="link" id="leader">Rudi mwanzo</button>
+  </header>
+
+  <main>
+    <div class="card" id="loading">
+      <div class="ring"><img src="icon-192.png" alt=""></div>
+      <strong>Tunakuandalia ukurasa wako</strong>
+    </div>
+
+    <section class="card hidden" id="churchBox">
+      <label class="label" for="church">KANISA LAKO</label>
+      <select id="church"></select>
+    </section>
+
+    <section class="card hidden" id="pickBox">
+      <label class="label" for="pick">JINA LAKO (utachagua mara moja tu)</label>
+      <select id="pick"></select>
+      <button class="primary" id="pickBtn">Endelea</button>
+    </section>
+
+    <div class="hidden" id="formBox">
+      <section class="card">
+        <span class="label">SIKU YA ZOEZI</span>
+        <div class="chips" id="days"></div>
+        <span class="label">OMBI LAKO</span>
+        <div class="chips two">
+          <label><input type="radio" name="type" value="Sitakuja" checked><span>Sitakuja</span></label>
+          <label><input type="radio" name="type" value="Nitachelewa"><span>Nitachelewa</span></label>
+        </div>
+        <label class="label" for="reason">SABABU</label>
+        <textarea id="reason" placeholder="Eleza kwa ufupi"></textarea>
+        <button class="primary" id="sendBtn">Tuma ombi</button>
+      </section>
+      <h2>Maombi yangu</h2>
+      <ul id="mine"></ul>
+    </div>
   </main>
+  <div id="toast"></div>
   <script type="module" src="singer.js"></script>
 </body>
 </html>
