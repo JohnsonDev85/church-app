@@ -27,3 +27,21 @@ input:focus,button:focus-visible{ outline:3px solid var(--gold); }
 button{ width:100%; margin-top:16px; padding:17px; border:0; border-radius:10px; font:700 18px 'Plus Jakarta Sans',sans-serif; background:var(--navy); color:var(--white); cursor:pointer; }
 button.gold{ background:var(--gold); color:var(--navy); }
 @media (prefers-reduced-motion:reduce){ *{ transition:none!important; } }
+#form{ text-align:left; }
+#form h2{ text-align:center; }
+select{ width:100%; padding:14px; font:inherit; }
+.bank{ margin-top:24px; padding:22px 16px; border-radius:14px; background:var(--navy); color:var(--white); text-align:center; border-bottom:5px solid var(--gold); }
+.bank span{ display:block; font-size:14px; opacity:.85; margin-top:8px; }
+.bank b{ display:block; font-size:clamp(28px,9vw,40px); color:var(--gold); letter-spacing:1px; overflow-wrap:anywhere; }
+.bank strong{ display:block; font-size:22px; background:none; }
+.bless{ text-align:center; font:italic 600 21px/1.5 'Cormorant Garamond',serif; }
+
+.brand{ position:absolute; z-index:2; top:24px; width:100%; text-align:center; font:700 clamp(54px,17vw,110px)/1 'Cormorant Garamond',serif; letter-spacing:4px; color:rgba(255,255,255,.85); text-shadow:0 3px 18px rgba(0,0,0,.65); }
+.slides{ min-height:520px; }
+select{ width:100%; padding:14px; font:inherit; margin-top:14px; }
+.bank{ margin-top:22px; padding:22px 14px; background:var(--navy); color:var(--white); border-radius:14px; border-bottom:5px solid var(--gold); }
+.bank b{ display:block; font-size:clamp(30px,9vw,42px); color:var(--gold); letter-spacing:2px; overflow-wrap:anywhere; }
+.bank span{ display:block; font-size:21px; font-weight:700; }
+#info{ white-space:pre-line; font-size:19px; }
+.word{ color:var(--navy); text-shadow:none; transform:none; font-size:28px; padding:24px 0; }
+.call{ display:block; margin-top:8px; color:var(--navy); font-weight:700; }
