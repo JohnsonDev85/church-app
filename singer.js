@@ -59,9 +59,16 @@ function start(uid) {
     if (list.empty && list.metadata.fromCache) return;
     const found = list.docs.find((d) => d.data().uid === uid);
     me = found ? { id: found.id, name: found.data().name, uid } : null;
+
+    // Jina limefutwa: sahau kanisa, anza upya
+    if (!me && !list.metadata.fromCache && localStorage.getItem("singerChurch") === churchId) {
+      localStorage.removeItem("singerChurch");
+      return location.reload();
+    }
+
     $("pickBox").classList.toggle("hidden", !!me);
     $("formBox").classList.toggle("hidden", !me);
-    $("churchBox").classList.toggle("hidden", !!me);
+    $("churchBox").classList.toggle("hidden", !!me || !$("church").options.length);
     $("info").textContent = me ? "Habari, " + me.name : "Wewe ni nani?";
     if (me) localStorage.setItem("singerChurch", churchId);
     $("pick").innerHTML = "";
@@ -75,7 +82,8 @@ function showMine(uid) {
   stopMine = onSnapshot(query(col("requests"), where("uid", "==", uid)), { includeMetadataChanges: true }, (list) => {
     const time = (d) => d.data().createdAt?.toMillis() || Date.now();
     $("mine").innerHTML = "";
-    [...list.docs].sort((a, b) => time(b) - time(a)).forEach((d) => {
+    const own = list.docs.filter((d) => d.data().singerId === me?.id).sort((a, b) => time(b) - time(a));
+    own.forEach((d) => {
       const r = d.data();
       const waiting = d.metadata.hasPendingWrites;
       const li = el("li", "");
@@ -86,7 +94,7 @@ function showMine(uid) {
       if (r.comment) li.append(el("em", "Kiongozi: " + r.comment));
       $("mine").append(li);
     });
-    if (list.empty) $("mine").append(el("li", "Bado hujatuma ombi lolote.", "empty"));
+    if (!own.length) $("mine").append(el("li", "Bado hujatuma ombi lolote.", "empty"));
   });
 }
 
