@@ -1,204 +1,134 @@
-import { getApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-import {
-  getFirestore, doc, getDoc, collection, addDoc,
-  onSnapshot, query, where, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, collection, doc, getDocs, addDoc, updateDoc, onSnapshot, query, where, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-const db = getFirestore(getApp());
-const auth = getAuth(getApp());
+const app = initializeApp({
+  apiKey: "AIzaSyClN3pWg3SgTprqPa85iNctP0uivu_N1_8",
+  authDomain: "church-app-e2aca.firebaseapp.com",
+  projectId: "church-app-e2aca",
+  appId: "1:1089566385137:web:ee5b1ed58afe00730fda50"
+}, "singer");
+const auth = getAuth(app);
+const db = initializeFirestore(app, { localCache: persistentLocalCache() });
 const $ = (id) => document.getElementById(id);
+const col = (name) => collection(db, "churches", churchId, name);
+const words = { pending: "Linasubiri", yes: "Limekubaliwa", no: "Limekataliwa" };
+let churchId = localStorage.getItem("singerChurch");
+let me = null, stopSingers = null, stopMine = null;
 
 const DAYS = ["Jumatatu", "Jumanne", "Jumatano", "Alhamisi", "Ijumaa", "Jumamosi", "Jumapili"];
-const STATUS = {
-  pending: { label: "Linasubiri", cls: "pending" },
-  yes: { label: "Limekubaliwa", cls: "yes" },
-  no: { label: "Limekataliwa", cls: "no" }
-};
+const SHORT = ["J3", "J4", "J5", "Alh", "Ijm", "Jmos", "Jpili"];
+const today = (new Date().getDay() + 6) % 7;
+$("days").innerHTML = DAYS.map((d, i) =>
+  `<label title="${d}"><input type="radio" name="day" value="${d}" ${i === today ? "checked" : ""}><span>${SHORT[i]}</span></label>`).join("");
 
-let churchId = null;
-let singer = null;
-let stopRequests = null;
-
-function toast(msg) {
-  const el = $("toast");
-  if (!el) return alert(msg);
-  el.textContent = msg;
-  el.classList.add("on");
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.remove("on"), 3000);
+const ready = () => $("loading").classList.add("hidden");
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").classList.add("on");
+  setTimeout(() => $("toast").classList.remove("on"), 3500);
 }
-
-function show(sectionId) {
-  ["loading", "churchBox", "pickBox", "formBox"].forEach((id) => {
-    $(id)?.classList.toggle("hidden", id !== sectionId);
-  });
+function fail(text) {
+  ready();
+  toast(text);
 }
-
-function renderDays() {
-  const box = $("days");
-  if (!box) return;
-  box.innerHTML = "";
-  DAYS.forEach((day, i) => {
-    const lbl = document.createElement("label");
-    lbl.innerHTML = `<input type="radio" name="day" value="${day}" ${i === 0 ? "checked" : ""}><span>${day.slice(0, 3)}</span>`;
-    box.append(lbl);
-  });
+function el(tag, text, className = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
 }
 
 async function loadChurches() {
-  const sel = $("church");
-  sel.innerHTML = `<option value="">-- Chagua kanisa --</option>`;
-  const { getDocs } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
-  const snap = await getDocs(collection(db, "churchDirectory"));
-  snap.forEach((d) => {
-    const opt = document.createElement("option");
-    opt.value = d.id;
-    opt.textContent = d.data().name || d.id;
-    sel.append(opt);
-  });
-  show("churchBox");
+  const list = await getDocs(collection(db, "churchDirectory"));
+  $("church").innerHTML = "";
+  $("church").add(new Option("Chagua kanisa", ""));
+  list.docs.sort((a, b) => a.data().name.localeCompare(b.data().name))
+    .forEach((d) => $("church").add(new Option(d.data().name, d.id)));
+  $("info").textContent = "Karibu";
+  $("churchBox").classList.remove("hidden");
+  ready();
 }
 
-async function loadSingers(cid) {
-  const sel = $("pick");
-  sel.innerHTML = `<option value="">-- Chagua jina lako --</option>`;
-  const { getDocs } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
-  const snap = await getDocs(collection(db, "churches", cid, "singers"));
-  const docs = [...snap.docs].sort((a, b) =>
-    String(a.data().name || "").localeCompare(String(b.data().name || ""))
-  );
-  docs.forEach((d) => {
-    const opt = document.createElement("option");
-    opt.value = d.id;
-    opt.textContent = d.data().name || d.id;
-    sel.append(opt);
-  });
-  show("pickBox");
-}
+function start(uid) {
+  if (stopSingers) stopSingers();
+  if (stopMine) stopMine();
+  stopMine = null;
+  stopSingers = onSnapshot(col("singers"), (list) => {
+    if (list.empty && list.metadata.fromCache) return;
+    const found = list.docs.find((d) => d.data().uid === uid);
+    me = found ? { id: found.id, name: found.data().name, uid } : null;
 
-function listenMyRequests(cid, singerId) {
-  if (stopRequests) stopRequests();
-  const q = query(
-    collection(db, "churches", cid, "requests"),
-    where("singerId", "==", singerId)
-  );
-  stopRequests = onSnapshot(
-    q,
-    (snap) => {
-      const list = $("mine");
-      list.innerHTML = "";
-      const docs = [...snap.docs].sort(
-        (a, b) => (b.data().createdAt?.toMillis() || 0) - (a.data().createdAt?.toMillis() || 0)
-      );
-      if (!docs.length) {
-        list.innerHTML = `<li class="empty">Hakuna maombi bado.</li>`;
-        return;
-      }
-      docs.forEach((d) => {
-        const r = d.data();
-        const st = STATUS[r.status] || { label: r.status || "Offline", cls: "offline" };
-        const li = document.createElement("li");
-        li.innerHTML = `
-          <div class="row">
-            <span>${r.type || "Ombi"} · ${r.day || ""}</span>
-            <span class="badge ${st.cls}">${st.label}</span>
-          </div>
-          <p>${r.reason || ""}</p>
-          ${r.comment ? `<em>Maoni: ${r.comment}</em>` : ""}
-        `;
-        list.append(li);
-      });
-    },
-    (err) => {
-      console.error(err);
-      toast("Imeshindikana kupakia maombi: " + (err.code || err.message));
+    // Jina limefutwa: sahau kanisa, anza upya
+    if (!me && !list.metadata.fromCache && localStorage.getItem("singerChurch") === churchId) {
+      localStorage.removeItem("singerChurch");
+      return location.reload();
     }
-  );
+
+    $("pickBox").classList.toggle("hidden", !!me);
+    $("formBox").classList.toggle("hidden", !me);
+    $("churchBox").classList.toggle("hidden", !!me || !$("church").options.length);
+    $("info").textContent = me ? "Habari, " + me.name : "Wewe ni nani?";
+    if (me) localStorage.setItem("singerChurch", churchId);
+    $("pick").innerHTML = "";
+    list.docs.filter((d) => !d.data().uid).forEach((d) => $("pick").add(new Option(d.data().name, d.id)));
+    if (me && !stopMine) showMine(uid);
+    ready();
+  }, () => fail("Haipatikani kwa sasa. Wasiliana na kiongozi."));
 }
 
-renderDays();
-
-$("leader")?.addEventListener("click", () => {
-  if (history.length > 1) history.back();
-  else window.location.href = "index.html";
-});
-
-$("church")?.addEventListener("change", async (e) => {
-  churchId = e.target.value;
-  if (!churchId) return;
-  show("loading");
-  await loadSingers(churchId);
-});
-
-$("pickBtn")?.addEventListener("click", () => {
-  const sel = $("pick");
-  const id = sel.value;
-  if (!id) return toast("Tafadhali chagua jina lako.");
-  singer = { id, name: sel.options[sel.selectedIndex].textContent };
-  localStorage.setItem(`pw_singer_${churchId}`, JSON.stringify(singer));
-  $("info").textContent = singer.name;
-  show("formBox");
-  listenMyRequests(churchId, singer.id);
-});
-
-$("sendBtn")?.addEventListener("click", async () => {
-  if (!churchId || !singer) return toast("Chagua kanisa na jina kwanza.");
-  const day = document.querySelector('input[name="day"]:checked')?.value || "";
-  const type = document.querySelector('input[name="type"]:checked')?.value || "Sitakuja";
-  const reason = $("reason").value.trim();
-  if (!reason) return toast("Andika sababu fupi.");
-
-  try {
-    await addDoc(collection(db, "churches", churchId, "requests"), {
-      churchId,
-      singerId: singer.id,
-      name: singer.name,
-      day,
-      type,
-      reason,
-      status: "pending",
-      comment: "",
-      uid: auth.currentUser?.uid || null,
-      createdAt: serverTimestamp()
+function showMine(uid) {
+  stopMine = onSnapshot(query(col("requests"), where("uid", "==", uid)), { includeMetadataChanges: true }, (list) => {
+    const time = (d) => d.data().createdAt?.toMillis() || Date.now();
+    $("mine").innerHTML = "";
+    const own = list.docs.filter((d) => d.data().singerId === me?.id).sort((a, b) => time(b) - time(a));
+    own.forEach((d) => {
+      const r = d.data();
+      const waiting = d.metadata.hasPendingWrites;
+      const li = el("li", "");
+      const row = el("div", "", "row");
+      row.append(el("span", r.day + " · " + r.type),
+        el("span", waiting ? "Halijatumwa bado" : words[r.status], "badge " + (waiting ? "offline" : r.status)));
+      li.append(row, el("p", r.reason));
+      if (r.comment) li.append(el("em", "Kiongozi: " + r.comment));
+      $("mine").append(li);
     });
-    $("reason").value = "";
-    toast("Ombi limetumwa.");
-  } catch (e) {
-    console.error(e);
-    toast("Imeshindikana kutuma: " + (e.code || e.message));
-  }
+    if (!own.length) $("mine").append(el("li", "Bado hujatuma ombi lolote.", "empty"));
+  });
+}
+
+$("church").onchange = () => {
+  if (!$("church").value) return;
+  churchId = $("church").value;
+  start(auth.currentUser.uid);
+};
+$("pickBtn").onclick = () => {
+  if (!$("pick").value) return toast("Jina lako halipo? Mwambie kiongozi.");
+  updateDoc(doc(col("singers"), $("pick").value), { uid: auth.currentUser.uid })
+    .catch(() => toast("Imeshindikana. Jaribu tena."));
+};
+$("sendBtn").onclick = () => {
+  const reason = $("reason").value.trim();
+  if (!reason || !me) return toast("Andika sababu kwanza.");
+  addDoc(col("requests"), {
+    singerId: me.id, name: me.name, uid: me.uid,
+    day: document.querySelector("[name=day]:checked").value,
+    type: document.querySelector("[name=type]:checked").value,
+    reason, status: "pending", comment: "", createdAt: serverTimestamp()
+  }).catch(() => toast("Ombi halikutumwa. Wasiliana na kiongozi."));
+  $("reason").value = "";
+  toast(navigator.onLine ? "Ombi limetumwa" : "Limehifadhiwa, litatumwa internet ikirudi");
+};
+$("change").onclick = () => {
+  localStorage.removeItem("singerChurch");
+  location.reload();
+};
+$("leader").onclick = () => location.href = "index.html";
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) return signInAnonymously(auth).catch(() => fail("Washa internet mara ya kwanza."));
+  if (churchId) start(user.uid);
+  else loadChurches().catch(() => fail("Washa internet kisha jaribu tena."));
 });
-
-onAuthStateChanged(auth, async (user) => {
-  if (stopRequests) stopRequests();
-  show("loading");
-
-  if (!user) {
-    toast("Tafadhali ingia (login) kwanza.");
-    return;
-  }
-
-  try {
-    const link = await getDoc(doc(db, "userChurches", user.uid));
-    churchId = link.exists() ? link.data().churchId : null;
-
-    if (!churchId) {
-      await loadChurches();
-      return;
-    }
-
-    const saved = localStorage.getItem(`pw_singer_${churchId}`);
-    if (saved) {
-      singer = JSON.parse(saved);
-      $("info").textContent = singer.name;
-      show("formBox");
-      listenMyRequests(churchId, singer.id);
-    } else {
-      await loadSingers(churchId);
-    }
-  } catch (e) {
-    console.error(e);
-    toast("Tatizo la kupakia: " + (e.code || e.message));
-  }
-});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
