@@ -1,6 +1,6 @@
 import { getApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, addDoc, updateDoc, deleteDoc, deleteField, onSnapshot }
+import { getFirestore, doc, getDoc, setDoc, collection, addDoc, updateDoc, deleteDoc, onSnapshot, getDocs, query, where, writeBatch }
   from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 const db = getFirestore(getApp());
@@ -28,6 +28,18 @@ function answer(ref, status) {
   const comment = prompt("Maoni (si lazima):", "");
   if (comment !== null) updateDoc(ref, { status, comment }).catch(failed);
 }
+// Futa muimbaji pamoja na maombi yake yote
+async function removeSinger(ref) {
+  try {
+    const list = await getDocs(query(col("requests"), where("singerId", "==", ref.id)));
+    const batch = writeBatch(db);
+    list.forEach((d) => batch.delete(d.ref));
+    batch.delete(ref);
+    await batch.commit();
+  } catch (e) {
+    failed(e);
+  }
+}
 
 onAuthStateChanged(getAuth(getApp()), async (user) => {
   stops.forEach((stop) => stop());
@@ -40,20 +52,18 @@ onAuthStateChanged(getAuth(getApp()), async (user) => {
   if (!link.exists()) return;
   churchId = link.data().churchId;
   const me = await getDoc(doc(col("users"), user.uid));
-  const role = me.data()?.role;
-if (role !== "admin" && role !== "music") return;
+  if (me.data()?.role !== "music") return;
 
-  // Kanisa lionekane kwenye dropdown ya waimbaji
   const church = await getDoc(doc(db, "churches", churchId));
-  setDoc(doc(db, "churchDirectory", churchId), { name: church.data().name }).catch((e) => console.error(e));
+  setDoc(doc(db, "churchDirectory", churchId), { name: church.data().name }).catch(failed);
 
   stops.push(onSnapshot(col("singers"), (list) => {
     $("singerList").innerHTML = "";
     [...list.docs].sort((a, b) => a.data().name.localeCompare(b.data().name)).forEach((d) => {
       const s = d.data();
-      const buttons = [["Delete", "del", () => confirm("Delete " + s.name + "?") && deleteDoc(d.ref).catch(failed)]];
-      if (s.uid) buttons.unshift(["Fungua simu", "ok", () => updateDoc(d.ref, { uid: deleteField() }).catch(failed)]);
-      row("singerList", s.name + (s.uid ? " ✓" : ""), buttons);
+      row("singerList", s.name + (s.uid ? " ✓" : ""), [
+        ["Delete", "del", () => confirm("Delete " + s.name + " na maombi yake yote?") && removeSinger(d.ref)]
+      ]);
     });
   }));
 
