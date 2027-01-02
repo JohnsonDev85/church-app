@@ -3,39 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Michango ya Ujenzi</title>
+<title>Ujenzi wa Nyumba ya Mungu | FPCT NAPOCO</title>
 <link rel="stylesheet" href="michango.css">
 </head>
 <body>
 <div class="slides">
-  <div class="slide on" style="background-image:url('img1.jpg')"></div>
-  <div class="slide" style="background-image:url('img2.jpg')"></div>
-  <div class="slide" style="background-image:url('img3.jpg')"></div>
-  <p id="verse"></p>
+  <figure class="slide on" style="background-image:url('img1.jpg')">
+    <blockquote>Mungu humpenda yeye atoaye kwa moyo wa ukunjufu.<cite>2 Wakorintho 9:7</cite></blockquote>
+  </figure>
+  <figure class="slide" style="background-image:url('img2.jpg')">
+    <blockquote>Pandeni milimani, mkalete miti, mkaijenge nyumba.<cite>Hagai 1:8</cite></blockquote>
+  </figure>
+  <figure class="slide" style="background-image:url('img3.jpg');background-position:68% center">
+    <blockquote>Vitu vyote vyatoka kwako, na katika vitu vyako mwenyewe tumekutolea.<cite>1 Nyakati 29:14</cite></blockquote>
+  </figure>
 </div>
+
 <main>
-  <section class="card">
-    <h1>Bwana Yesu asifiwe! 🙏</h1>
-    <p>Karibu sana mpendwa. Popote ulipo, wewe ni sehemu ya familia ya FPCT NAPOCO. Mkono wako unaijenga nyumba ya Mungu.</p>
+  <section class="intro">
+    <h1>Bwana Yesu asifiwe, mpendwa wetu</h1>
+    <p>Tunafurahi sana kukuona hapa. Iwe uko karibu au mbali, wewe ni sehemu ya familia ya FPCT NAPOCO, na nafasi yako katika kazi hii inathaminiwa.</p>
   </section>
-  <section class="card" id="choices">
-    <h2>Je, ungependa kufanya jambo gani?</h2>
-    <button data-mode="give">Nahitaji kuchangia</button>
-    <button data-mode="goal" class="gold">Kuandika lengo la mwaka</button>
+
+  <section class="progress">
+    <h2>Kazi ilipofikia</h2>
+    <img src="img1.jpg" alt="Nguzo za jengo linaloendelea kujengwa">
+    <small>Picha ya mfano</small>
+    <p>Kwa neema ya Mungu, safari ya ujenzi wa nyumba yetu ya ibada inaendelea. Nguzo zimeanza kusimama, na kile kilichoanza kama maombi sasa kinaonekana kwa macho.</p>
+    <p>Mpaka sasa kazi hii imegharimu <strong>shilingi milioni 30</strong>. Fedha hizi ni matunda ya sadaka na moyo wa kujitoa wa watu wa Mungu. Bado tuna safari mbele yetu, na kila mchango, mkubwa au mdogo, unatusogeza karibu na siku tutakayomwabudu Mungu ndani ya jengo lililokamilika.</p>
   </section>
-  <section class="card hidden" id="form">
+
+  <section id="choices">
+    <h2>Karibu ushiriki nasi baraka hii</h2>
+    <p>Toa kadiri Mungu alivyokujalia. Chagua njia inayokufaa.</p>
+    <button data-mode="give">Nachangia sasa</button>
+    <button data-mode="goal" class="gold">Naweka ahadi yangu ya mwaka</button>
+  </section>
+
+  <section class="hidden" id="form">
     <label for="name">Jina lako</label>
-    <input id="name">
+    <input id="name" autocomplete="name">
     <label for="phone">Namba ya simu</label>
-    <input id="phone" type="tel">
+    <input id="phone" type="tel" placeholder="07XXXXXXXX">
     <div id="goalBox">
-      <label for="goal">Lengo la mwaka (TZS)</label>
-      <input id="goal" type="number">
+      <label for="goal">Ahadi yako ya mwaka (TZS)</label>
+      <input id="goal" type="number" inputmode="numeric">
     </div>
     <button id="next">Endelea</button>
-    <p id="msg"></p>
+    <p id="msg" role="status"></p>
   </section>
-  <section class="card hidden" id="result"></section>
+
+  <section class="hidden" id="result" aria-live="polite">
+    <h2 id="thanks"></h2>
+    <p id="info"></p>
+  </section>
 </main>
 <script src="michango.js"></script>
 </body>
