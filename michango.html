@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Michango ya Ujenzi</title>
+<link rel="stylesheet" href="michango.css">
+</head>
+<body>
+<div class="slides">
+  <div class="slide on" style="background-image:url('img1.jpg')"></div>
+  <div class="slide" style="background-image:url('img2.jpg')"></div>
+  <div class="slide" style="background-image:url('img3.jpg')"></div>
+  <p id="verse"></p>
+</div>
+<main>
+  <section class="card">
+    <h1>Bwana Yesu asifiwe! 🙏</h1>
+    <p>Karibu sana mpendwa. Popote ulipo, wewe ni sehemu ya familia ya FPCT NAPOCO. Mkono wako unaijenga nyumba ya Mungu.</p>
+  </section>
+  <section class="card" id="choices">
+    <h2>Je, ungependa kufanya jambo gani?</h2>
+    <button data-mode="give">Nahitaji kuchangia</button>
+    <button data-mode="goal" class="gold">Kuandika lengo la mwaka</button>
+  </section>
+  <section class="card hidden" id="form">
+    <label for="name">Jina lako</label>
+    <input id="name">
+    <label for="phone">Namba ya simu</label>
+    <input id="phone" type="tel">
+    <div id="goalBox">
+      <label for="goal">Lengo la mwaka (TZS)</label>
+      <input id="goal" type="number">
+    </div>
+    <button id="next">Endelea</button>
+    <p id="msg"></p>
+  </section>
+  <section class="card hidden" id="result"></section>
+</main>
+<script src="michango.js"></script>
+</body>
+</html>
