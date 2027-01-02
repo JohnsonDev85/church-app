@@ -1,4 +1,4 @@
-const CACHE = "church-app-v27";
+const CACHE = "church-app-v28";
 const HOSTS = [location.host, "www.gstatic.com", "cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", () => self.skipWaiting());
