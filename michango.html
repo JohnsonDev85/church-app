@@ -8,6 +8,7 @@
 </head>
 <body>
 <div class="slides">
+  <div class="brand">FPCT<br>NAPOCO</div>
   <figure class="slide on" style="background-image:url('img1.jpg')">
     <blockquote>Mungu humpenda yeye atoaye kwa moyo wa ukunjufu.<cite>2 Wakorintho 9:7</cite></blockquote>
   </figure>
@@ -41,7 +42,9 @@
   </section>
 
   <section class="hidden" id="form">
-    <label for="name">Jina lako</label>
+    <h2 id="formTitle"></h2>
+    <select id="church" class="hidden"></select>
+    <label for="name">Jina lako kamili</label>
     <input id="name" autocomplete="name">
     <label for="phone">Namba ya simu</label>
     <input id="phone" type="tel" placeholder="07XXXXXXXX">
@@ -49,13 +52,27 @@
       <label for="goal">Ahadi yako ya mwaka (TZS)</label>
       <input id="goal" type="number" inputmode="numeric">
     </div>
-    <button id="next">Endelea</button>
+    <div id="amountBox">
+      <label for="amount">Kiasi unachotoa (TZS)</label>
+      <input id="amount" type="number" inputmode="numeric">
+    </div>
+    <div class="bank">
+      <p>Tuma kwenye akaunti ya ujenzi</p>
+      <b id="accNo"></b>
+      <span id="bankName"></span>
+      <span id="accName"></span>
+    </div>
+    <button id="next"></button>
     <p id="msg" role="status"></p>
   </section>
 
   <section class="hidden" id="result" aria-live="polite">
     <h2 id="thanks"></h2>
     <p id="info"></p>
+    <blockquote class="word">Utukufu wa mwisho wa nyumba hii utakuwa mkuu kuliko ule wa kwanza, asema Bwana wa majeshi.<cite>Hagai 2:9</cite></blockquote>
+    <p>Hujaona mabadiliko baada ya dakika 10?</p>
+    <a class="call" href="tel:0700000000">Mpigie mtunza hazina</a>
+    <button id="again">Changia tena</button>
   </section>
 </main>
 <script type="module" src="michango.js"></script>
