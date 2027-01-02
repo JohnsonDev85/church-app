@@ -69,7 +69,7 @@ function start(uid) {
     $("pickBox").classList.toggle("hidden", !!me);
     $("formBox").classList.toggle("hidden", !me);
     $("churchBox").classList.toggle("hidden", !!me || !$("church").options.length);
-    $("info").textContent = me ? "Habari, " + me.name : "Wewe ni nani?";
+    $("info").textContent = me ? "Habari, " + me.name : "Chagua jina lako!";
     if (me) localStorage.setItem("singerChurch", churchId);
     $("pick").innerHTML = "";
     list.docs.filter((d) => !d.data().uid).forEach((d) => $("pick").add(new Option(d.data().name, d.id)));
