@@ -10,10 +10,13 @@ const firebaseConfig = {
   appId: "1:1089566385137:web:ee5b1ed58afe00730fda50"
 };
 
+// BADILISHA: taarifa za benki
+const BANK = { name: 'Jina la benki', account: '0000000000', holder: 'Jina la akaunti' };
+
 const $ = id => document.getElementById(id);
 const money = n => 'TZS ' + n.toLocaleString('en-US');
-const slides = document.querySelectorAll('.slide');
-let i = 0, mode = 'give', churchId, uid, db, me = null, payments = [];
+const slides = document.querySelectorAll('.slides .slide');
+let i = 0, mode = 'give', churchId, uid, db, me = null, payments = [], stops = [];
 
 setInterval(() => {
   slides[i].classList.remove('on');
@@ -21,84 +24,68 @@ setInterval(() => {
   slides[i].classList.add('on');
 }, 3000);
 
-const pick = document.createElement('select');
-pick.style.cssText = 'width:100%;padding:14px;font:inherit;margin-bottom:8px';
-$('form').prepend(pick);
+$('accNo').textContent = BANK.account;
+$('bankName').textContent = BANK.name;
+$('accName').textContent = BANK.holder;
 
-document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
-  mode = b.dataset.mode;
-  if (me && mode === 'give') return showResult();
-  $('goalBox').classList.toggle('hidden', mode === 'give');
-  $('form').classList.remove('hidden');
+function openForm(m) {
+  mode = m;
+  const give = m === 'give';
+  $('formTitle').textContent = give ? 'Karibu utoe sadaka yako' : 'Weka ahadi yako ya mwaka';
+  $('goalBox').classList.toggle('hidden', give);
+  $('amountBox').classList.toggle('hidden', !give);
+  $('next').textContent = give ? 'Nimetuma' : 'Weka ahadi';
+  $('msg').textContent = '';
   $('result').classList.add('hidden');
+  $('form').classList.remove('hidden');
   $('form').scrollIntoView({ behavior: 'smooth' });
-});
-
-function showResult() {
-  $('form').classList.add('hidden');
-  $('result').classList.remove('hidden');
-  render();
-  $('result').scrollIntoView({ behavior: 'smooth' });
 }
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => openForm(b.dataset.mode));
+$('again').onclick = () => openForm('give');
 
 function render() {
   if (!me) return;
   const sum = s => payments.filter(p => p.status === s).reduce((t, p) => t + p.amount, 0);
   const paid = sum('yes'), waiting = sum('pending');
   $('thanks').textContent = 'Ubarikiwe sana, ' + me.name;
-  $('info').textContent = (me.goal
-    ? 'Ahadi: ' + money(me.goal) + '\nUmetoa: ' + money(paid) + '\nImebaki: ' + money(Math.max(0, me.goal - paid))
-    : 'Umetoa: ' + money(paid))
+  $('info').textContent = 'Asante kwa moyo wako wa kujitoa.\n'
+    + (me.goal ? '\nAhadi: ' + money(me.goal) + '\nImebaki: ' + money(Math.max(0, me.goal - paid)) : '')
+    + '\nUmetoa: ' + money(paid)
     + (waiting ? '\nInasubiri uthibitisho: ' + money(waiting) : '');
 }
-
-$('info').style.whiteSpace = 'pre-line';
-$('result').insertAdjacentHTML('beforeend', `
-  <p>Akaunti ya ujenzi: ______<br>Jina: ______</p>
-  <label for="amount">Kiasi ulichotuma (TZS)</label>
-  <input id="amount" type="number" inputmode="numeric">
-  <button id="sent">Nimetuma</button>
-  <p id="note" role="status"></p>
-  <p>Hujaona mabadiliko baada ya dakika 10?</p>
-  <a href="tel:0700000000">Mpigie mtunza hazina</a>`);
 
 $('next').onclick = async () => {
   const name = $('name').value.trim();
   const phone = $('phone').value.replace(/\s/g, '');
+  const amount = Number($('amount').value);
   const goal = mode === 'goal' ? Number($('goal').value) : (me?.goal || 0);
-  if (!churchId || !name || !/^0\d{9}$/.test(phone) || (mode === 'goal' && goal <= 0)) {
-    $('msg').textContent = 'Tafadhali jaza taarifa zote vizuri.';
-    return;
+  if (!churchId) return $('msg').textContent = 'Bado inaunganisha. Subiri kidogo.';
+  if (!name || !/^0\d{9}$/.test(phone) || (mode === 'goal' ? goal <= 0 : amount <= 0)) {
+    return $('msg').textContent = 'Jaza jina, simu (tarakimu 10) na kiasi.';
   }
+  $('next').disabled = true;
   try {
     await setDoc(doc(db, 'churches', churchId, 'contributors', uid), { name, phone, goal });
-    $('msg').textContent = '';
-    showResult();
+    if (mode === 'give') {
+      await addDoc(collection(db, 'churches', churchId, 'payments'),
+        { uid, name, phone, amount, status: 'pending', createdAt: serverTimestamp() });
+      $('amount').value = '';
+    }
+    me = { name, phone, goal };
+    $('form').classList.add('hidden');
+    $('result').classList.remove('hidden');
+    render();
+    $('result').scrollIntoView({ behavior: 'smooth' });
   } catch (e) {
     $('msg').textContent = 'Imeshindikana: ' + e.code;
   }
+  $('next').disabled = false;
 };
 
-$('sent').onclick = async () => {
-  const amount = Number($('amount').value);
-  if (amount <= 0) return $('note').textContent = 'Andika kiasi ulichotuma.';
-  $('sent').disabled = true;
-  try {
-    await addDoc(collection(db, 'churches', churchId, 'payments'),
-      { uid, name: me.name, phone: me.phone, amount, status: 'pending', createdAt: serverTimestamp() });
-    $('amount').value = '';
-    $('note').textContent = 'Asante! Tumepokea taarifa yako.';
-  } catch (e) {
-    $('note').textContent = 'Imeshindikana: ' + e.code;
-  }
-  $('sent').disabled = false;
-};
-
-let stops = [];
 function listen() {
   stops.forEach(stop => stop());
   me = null; payments = [];
-  churchId = pick.value;
+  churchId = $('church').value;
   stops = [
     onSnapshot(doc(db, 'churches', churchId, 'contributors', uid), d => {
       me = d.data() || null;
@@ -118,12 +105,9 @@ async function start() {
   await auth.authStateReady();
   uid = (auth.currentUser || (await signInAnonymously(auth)).user).uid;
   const list = await getDocs(collection(db, 'churchDirectory'));
-  list.forEach(d => pick.add(new Option(d.data().name, d.id)));
-  pick.classList.toggle('hidden', list.size < 2);
-  pick.onchange = listen;
+  list.forEach(d => $('church').add(new Option(d.data().name, d.id)));
+  $('church').classList.toggle('hidden', list.size < 2);
+  $('church').onchange = listen;
   if (list.size) listen();
 }
-start().catch(e => {
-  $('form').classList.remove('hidden');
-  $('msg').textContent = 'Imeshindikana kuunganisha: ' + (e.code || e.message);
-});
+start().catch(e => alert('Imeshindikana kuunganisha: ' + (e.code || e.message)));
